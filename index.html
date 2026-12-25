@@ -68,7 +68,7 @@ function collect(j,i){screen='collect';
  let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
 }
 function settings(){
- $('app').innerHTML='<h2>บัญชีของฉัน</h2><section>'+data.length+' สัญญา · Supabase · รุ่น '+revision+'<p><button onclick="location.reload()">ออกจากระบบ</button></p><br><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label></section>'
+ $('app').innerHTML='<h2>บัญชีของฉัน</h2><section>'+data.length+' สัญญา · Supabase · รุ่น '+revision+'<p><button onclick="signout()">ออกจากระบบ</button></p><button onclick="setupPin()">ตั้ง PIN / จำเครื่องนี้</button> <button onclick="location.reload()">ล็อก</button><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label></section>'
  $('restore').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text())
  if(!['Meetung-1','Mae-new-1'].includes(b.format)||!Array.isArray(b.data))throw Error()
  for(let l of b.data){if(!Number.isInteger(l.n)||!Array.isArray(l.history)||!Array.isArray(l.pay)||!Number.isSafeInteger(l.p)||!['daily','cash','percent'].includes(l.mode)||l.pay.some(r=>!Number.isInteger(r.i)||r.i<0||r.i>=l.n||!Number.isSafeInteger(r.a)||r.a<=0||!Number.isFinite(Date.parse(r.date))))throw Error();schedule(l)}
@@ -99,6 +99,7 @@ async function refreshLedger(force=false){
 setInterval(()=>refreshLedger(),20000)
 document.addEventListener('visibilitychange',()=>refreshLedger())
 async function api(path,method='GET',body){
+ if(token&&session.expires_at*1000<Date.now()+60000){renewing??=renew(session.refresh_token).finally(()=>renewing=null);await renewing}
  const headers={apikey,'Content-Type':'application/json',Prefer:'return=representation'}
  if(token)headers.Authorization='Bearer '+token
  const res=await fetch(endpoint+path,{method,headers,body:JSON.stringify(body),cache:'no-store'})
@@ -107,7 +108,7 @@ async function api(path,method='GET',body){
 }
 function login(){
  $('tabs').style.display='none'
- $('app').innerHTML='<article><small>MEETUNG</small><h1>ยินดีต้อนรับ</h1><small>ดูยอดรับและติดตามสัญญาจากทุกอุปกรณ์</small></article><section><form id="auth"><label>อีเมล<input required type="email" id="email" autocomplete="username"></label><label>รหัสผ่าน<input required minlength="8" type="password" id="pass" autocomplete="current-password"></label><button class="primary">เข้าสู่ระบบ</button><p><button value="signup">สมัครบัญชีใหม่</button></p></form><small id="msg">ต้องเชื่อมต่ออินเทอร์เน็ต · เปิดใหม่ให้เข้าสู่ระบบอีกครั้ง</small></section>'
+ $('app').innerHTML='<article><small>MEETUNG</small><h1>ยินดีต้อนรับ</h1><small>ดูยอดรับและติดตามสัญญาจากทุกอุปกรณ์</small></article><section><form id="auth"><label>อีเมล<input required type="email" id="email" autocomplete="username"></label><label>รหัสผ่าน<input required minlength="8" type="password" id="pass" autocomplete="current-password"></label><button class="primary">เข้าสู่ระบบ</button><p><button value="signup">สมัครบัญชีใหม่</button></p></form><small id="msg">ต้องเชื่อมต่ออินเทอร์เน็ต · ตั้ง PIN เพื่อจำเครื่องได้ที่เมนูข้อมูล</small></section>'
  $('auth').onsubmit=async e=>{
  e.preventDefault()
  if(busy)return
@@ -117,7 +118,7 @@ function login(){
  try{
  const auth=await api('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email:$('email').value.trim(),password:$('pass').value})
  if(!auth.access_token){$('msg').textContent='ตรวจอีเมลและกดยืนยัน แล้วกลับมาล็อกอินที่นี่';return}
- token=auth.access_token
+ localStorage.removeItem('mtVault');session=auth;token=auth.access_token
  const [row]=await api('/rest/v1/ledgers?select=entries,revision')
  data=row?.entries||[];revision=row?.revision||0
  $('sync').hidden=false;$('sync').style.display='block';$('tabs').style.display='';view(0)
@@ -129,6 +130,7 @@ async function save(d){
  if(busy||!token)return false
  busy=true;document.body.inert=true
  try{
+ for(const l of d){l.id??=crypto.randomUUID();for(const r of l.pay)r.id??=crypto.randomUUID()}
  const result=await api('/rest/v1/ledgers'+(revision?'?revision=eq.'+revision:''),revision?'PATCH':'POST',{entries:d,revision:revision+1})
  if(result.length!==1)throw Error('ข้อมูลบนเครื่องอื่นเปลี่ยนแล้ว')
  revision++;data=d;$('sync').textContent="✓ บันทึกแล้ว · รุ่น "+revision;return true
@@ -161,6 +163,57 @@ function calendar(){
  }
  $('app').innerHTML=h+'</div><small>บาทโดยประมาณ · K พัน · M ล้าน · ✓ รับครบ</small><h2>'+date(selected)+' · '+money(sum(s))+'</h2>'+(s.map(item).join('')||'ไม่มีงวดในวันนี้')
 }
-theme(localStorage.getItem('maeSkin')||'light');login()
+let session=null,lastActivity=Date.now(),vaultKey=null,salt,renewing
+const enc=new TextEncoder()
+async function derive(pin,s){
+ const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function remember(){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},vaultKey,enc.encode(session.refresh_token))
+ localStorage.setItem('mtVault',JSON.stringify({s:[...salt],iv:[...iv],c:[...new Uint8Array(c)]}))
+}
+function setupPin(){
+ $('app').innerHTML='<section><h2>จำเครื่องนี้</h2><small>ตั้ง PIN 6–12 หลักเพื่อเปิดครั้งต่อไป ล็อกเมื่อไม่ได้ใช้ 5 นาที ใช้เฉพาะเครื่องส่วนตัว</small><form id="pinForm"><input type="password" inputmode="numeric" pattern="[0-9]{6,12}" required placeholder="PIN ใหม่" id="pin"><input type="password" inputmode="numeric" required placeholder="ยืนยัน PIN" id="again"><button class="primary">บันทึก PIN</button></form><button onclick="view(3)">กลับ</button></section>'
+ $('pinForm').onsubmit=async e=>{e.preventDefault();if($('pin').value!==$('again').value)return alert('PIN ไม่ตรงกัน')
+ try{salt=crypto.getRandomValues(new Uint8Array(16));vaultKey=await derive($('pin').value,salt);await remember();view(3);alert('จำเครื่องนี้แล้ว')}catch{alert('บันทึก PIN ไม่สำเร็จ')}}
+}
+async function renew(refresh){
+ const res=await fetch(endpoint+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})})
+ if(!res.ok)throw Error()
+ session=await res.json();token=session.access_token;if(vaultKey)await remember()
+}
+function unlock(){
+ $('tabs').style.display='none'
+ $('app').innerHTML='<section><h2>ปลดล็อก Meetung</h2><form id="unlock"><input id="pin" type="password" inputmode="numeric" required placeholder="PIN"><button class="primary">ปลดล็อก</button></form><p><button onclick="signout()">ลืม PIN / เข้าด้วยอีเมล</button></p></section>'
+ $('unlock').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true
+ try{let v=JSON.parse(localStorage.getItem('mtVault'));salt=new Uint8Array(v.s);vaultKey=await derive($('pin').value,salt)
+ let bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(v.iv)},vaultKey,new Uint8Array(v.c))
+ await renew(new TextDecoder().decode(bytes))
+ const [row]=await api('/rest/v1/ledgers?select=entries,revision')
+ data=row?.entries||[];revision=row?.revision||0;$('sync').hidden=false;$('sync').style.display='block';$('tabs').style.display='';view(0)
+ }catch{token='';$('pin').value='';alert('ตรวจ PIN หรือเครือข่าย หากเซสชันหมดอายุให้เข้าด้วยอีเมล')}finally{busy=false}}
+}
+function signout(){
+ localStorage.removeItem('mtVault')
+ if(token)fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{})
+ location.reload()
+}
+function checkLock(){if(token&&Date.now()-lastActivity>=300000){document.body.inert=true;document.body.replaceChildren();location.reload();return true}}
+for(const evt of ['pointerdown','keydown','touchstart'])document.addEventListener(evt,()=>{if(!checkLock())lastActivity=Date.now()},true)
+setInterval(checkLock,5000)
+document.addEventListener('visibilitychange',checkLock)
+async function versions(){
+ try{const rows=await api('/rest/v1/snapshots?select=revision,saved_at&order=revision.desc')
+ $('versions').innerHTML=rows.map(r=>'<p>รุ่น '+r.revision+' · '+new Date(r.saved_at).toLocaleString('th-TH')+' '+(r.revision===revision?'ปัจจุบัน':'<button onclick="restoreVersion('+r.revision+')">คืนค่า</button>')+'</p>').join('')||'ยังไม่มีรุ่นสำรอง'
+ }catch{alert('อ่านข้อมูลสำรองไม่ได้')}
+}
+async function restoreVersion(n){
+ try{const rev=revision,[r]=await api('/rest/v1/snapshots?select=entries&revision=eq.'+n)
+ if(rev===revision&&confirm('คืนค่าทั้งบัญชีเป็นรุ่น '+n+' จำนวน '+r.entries.length+' สัญญา?')&&await save(r.entries))view(0)
+ }catch{alert('กู้คืนไม่ได้')}
+}
+theme(localStorage.getItem('maeSkin')||'light');if(localStorage.getItem('mtVault'))unlock();else login()
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
 </script></html>
