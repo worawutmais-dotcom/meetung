@@ -25,30 +25,89 @@ function periods(l){
  const last=monthAt(l.start,n)
  return n+(l.mode==='round'?Number(last!==l.end):diff(last,l.end)/diff(last,monthAt(l.start,n+1)))
 }
+const dateLabel=date;function cycle(l){
+ const paid=l.pay.filter(r=>!r.void),fee=Math.round(l.p*l.rate/100)
+ if(l.pay.some(r=>!Number.isSafeInteger(r.interest)||r.interest<0||r.interest>r.a))throw Error('ตรวจประวัติดอก');if(!Number.isSafeInteger(fee)||fee<1||l.end<=l.start)throw Error('ตรวจวันนัดแรกและดอกต่อเดือน')
+ const rounds=paid.filter(r=>r.advance).length
+ const received=paid.filter(r=>r.round===rounds).reduce((n,r)=>n+r.a,0)
+ const due=l.defer?.[rounds]||monthAt(l.anchor||l.end,rounds-(l.anchorAt||0))
+ const finished=l.closed||l.renewed
+ return [{i:0,round:rounds,due,p:0,f:fee,received,left:finished?0:fee-received,capital:finished?0:l.p,late:diff(due,today())}]
+}
+function interest(l){
+ return l.rolling?l.pay.reduce((s,r)=>s+(r.void?0:r.interest),0):schedule(l).reduce((s,x)=>s+Math.min(x.received,x.f),0)
+}
+function info(j){
+ const l=data[j],a=schedule(l),x=a.find(t=>t.left),paid=interest(l)
+ return '<section><div class="row"><b>ดอกที่รับแล้ว</b><b class="ok">'+money(paid)+'</b></div><small>รับต้นแล้ว '+money(l.pay.reduce((s,r)=>s+(r.void?0:r.a),0)-paid)+'</small>'+
+ (l.renewed?'ต่อเป็นสัญญาใหม่แล้ว':!x?'ปิดสัญญาแล้ว':(l.rolling?'ดอกงวด '+(x.round+1)+' · ':'นัดถัดไป ')+date(x.due)+'<p><button onclick="collect('+j+','+x.i+')">รับเงิน / จัดการรอบ</button></p>')+
+ (l.log||[]).map(t=>'<small>'+esc(t)+'</small>').join('')+'</section>'
+}
+function manage(j,i){
+ const l=data[j],x=schedule(l)[i],k=l.rolling?x.round:i
+ return '<section><b>จัดการเมื่อถึงกำหนด</b><p><button onclick="settle('+j+',false)">ปิดสัญญา</button> <button onclick="settle('+j+',true)">ต่อสัญญาใหม่</button></p><details><summary>ขอผลัดงวด</summary>'+field('วันนัดใหม่ · ไม่เพิ่มดอก','later',x.due,'date')+'<button id="delay">ยืนยันผลัดงวด</button></details></section>'
+}
+function delayBind(j,i){
+ $('delay').onclick=async()=>{
+ const d=structuredClone(data),l=d[j],a=schedule(l),x=a[i],v=$('later').value,k=l.rolling?x.round:i
+ if(!v||v<=x.due||v<today()||a[i+1]&&v>=a[i+1].due)return alert('เลือกวันหลังนัดเดิม ตั้งแต่วันนี้และก่อนงวดถัดไป')
+ if(!confirm('เลื่อนไป '+date(v)+' โดยยอดเดิมไม่เปลี่ยน?'))return
+ ;(l.defer??={})[k]=v
+ if(l.rolling){l.anchor=v;l.anchorAt=k}
+ ;(l.log??=[]).push(date(today())+' · ผลัดจาก '+date(x.due)+' เป็น '+date(v))
+ if(await save(d))detail(j)
+ }
+}
+function settle(j,renew){
+ let l=data[j],a=schedule(l),capital=sum(a,'capital'),fee=a.reduce((s,x)=>s+Math.max(0,x.f-x.received),0),cash=fee+(renew?0:capital)
+ if(l.rolling&&a[0].round&&a[0].received===0&&l.pay.filter(r=>r.advance&&!r.void).at(-1)?.date===today()&&a[0].due>today()){a[0].f=0;fee=0;cash=renew?0:capital}
+ if(renew&&!capital)return alert('ไม่มีต้นเหลือให้ต่อ')
+ $('app').innerHTML='<h2>'+esc(l.name)+' · '+(renew?'ต่อสัญญาใหม่':'ปิดสัญญา')+'</h2><section>ดอกคงเหลือทุกงวด '+money(fee)+'<p>'+(renew?'ยกต้นไปสัญญาใหม่ ':'รับต้น ')+money(capital)+'</p><small>รับเงินจริงวันนี้ รวมดอกทุกงวดตามสัญญา</small><h1>'+money(cash)+'</h1>'+(renew?field('ดอกสัญญาใหม่ % ต่อเดือน','newRate',l.rolling?l.rate:'','number')+field('นัดรับดอกครั้งแรก','firstDue',monthAt(today(),1),'date')+'<small>รับเฉพาะดอกทุกเดือน คิดเต็มรอบตั้งแต่งวดแรก</small>':'')+'<button class="primary" id="finish">ยืนยัน'+(renew?'ต่อสัญญา':'ปิดสัญญา')+'</button></section><button onclick="detail('+j+')">กลับ</button>'
+ window.scrollTo(0,0)
+ $('finish').onclick=async()=>{
+ const d=structuredClone(data),old=d[j]
+ if(today()<old.start)return alert('ยังไม่ถึงวันเริ่มสัญญา')
+ if(renew){
+ const rate=+$('newRate').value,end=$('firstDue').value
+ if(!end||end<=today()||!$('newRate').validity.valid||!(Math.round(capital*rate/100)>0&&Number.isSafeInteger(Math.round(capital*rate/100))))return alert('ตรวจดอกและวันนัดใหม่')
+ d.push({name:l.name,phone:l.phone,p:capital,start:today(),end,rate,n:1,mode:'monthly',rolling:true,note:'ต่อจากสัญญา '+date(l.start),pay:[],history:[]})
+ old.renewed=true
+ }else old.closed=true
+ if(!confirm('ยืนยันรับจริง '+money(cash)+(renew?' และยกต้น '+money(capital)+' ไปสัญญาใหม่':' เพื่อปิดสัญญา')+'?'))return
+ for(const x of a){
+ const interest=Math.max(0,x.f-x.received),amount=interest+(renew?0:x.capital)
+ if(amount)old.pay.push({a:amount,i:x.i,date:today(),interest,round:x.round,method:renew?'ต่อสัญญา':'ปิดยอด'})
+ }
+ ;(old.log??=[]).push(date(today())+(renew?' · ต่อสัญญา ยกต้น '+money(capital):' · ปิดสัญญา'))
+ if(await save(d))detail(renew?d.length-1:j)
+ }
+}
+
 function schedule(l){
+ if(l.rolling)return cycle(l)
  let span=diff(l.start,l.end),fee=Math.round(l.mode==='cash'?l.rate*100:l.p*l.rate/100*(l.mode==='daily'?span/30:['round','monthly'].includes(l.mode)?periods(l):1))
  if(!(span>0&&span<=36525&&l.p>0&&l.rate>=0&&Number.isSafeInteger(l.p+fee)&&l.n>=1&&l.n<=Math.min(span,360)&&Number.isInteger(l.n)))throw Error('ตรวจวันที่ จำนวนงวด และยอดเงินอีกครั้ง')
  return Array.from({length:l.n},(_,i)=>{
  const part=x=>Math.floor(x*(i+1)/l.n)-Math.floor(x*i/l.n)
  let due=iso(new Date(Date.parse(l.start)+day*Math.ceil(span*(i+1)/l.n))),p=l.balloon?(i===l.n-1?l.p:0):part(l.p),f=part(fee)
- let received=l.pay.filter(r=>r.i===i&&!r.void).reduce((s,r)=>s+r.a,0)
+ due=l.defer?.[i]||due;let received=l.pay.filter(r=>r.i===i&&!r.void).reduce((s,r)=>s+r.a,0)
  let left=p+f-received
  if(left<0)throw Error('ยอดใหม่ต่ำกว่าเงินที่รับแล้ว')
- return {i,due,p,f,received,left,capital:p-Math.max(0,received-f),late:diff(due,today())}
+ return {i,due,p,f,received,left:l.renewed?0:left,capital:l.renewed?0:p-Math.max(0,received-f),late:diff(due,today())}
  })
 }
 function field(t,id,v='',type='text'){return '<label>'+t+'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'" '+(type==='number'?'min="0" step="0.01" inputmode="decimal"':'')+'></label>'}
-function edit(j=-1){screen='edit';
+function edit(j=-1){if(data[j]?.closed||data[j]?.renewed)return alert('สัญญาสิ้นสุดแล้ว');screen='edit';
  let l=data[j]||{name:'',phone:'',start:today(),end:'',p:0,rate:0,n:1,pay:[],history:[]}
- $('app').innerHTML='<h2>'+(j<0?'สร้างสัญญา':'แก้ไขสัญญา')+'</h2><section id="fields">'+field('ชื่อลูกหนี้ / เลขสัญญา','person',l.name)+field('โทรศัพท์ (ถ้ามี)','phone',l.phone,'tel')+'<div class="grid">'+field('วันที่ให้ยืม','start',l.start,'date')+field('ครบกำหนด','end',l.end,'date')+'</div>'+field('เงินต้น (บาท)','amount',l.p/100||'','number')+'<label>วิธีคิดดอกเบี้ย<select id="mode"><option value="cash">จำนวนบาทตลอดสัญญา</option><option value="percent">% ตลอดสัญญา</option><option value="monthly">% ต่อเดือน · เศษเดือนเฉลี่ยตามวันในรอบ</option><option value="round">% ต่อเดือน · เศษเดือนคิดเต็มเดือน</option><option value="daily">% ต่อ 30 วัน ตามจำนวนวันจริง</option></select></label><div class="grid">'+field('ดอกตามวิธีที่เลือก','rate',l.rate,'number')+field('จำนวนงวด','terms',l.n,'number')+'</div><label>การรับเงิน<select id="plan"><option>แบ่งต้นและดอกแต่ละงวด</option><option>รับดอกแต่ละงวด คืนต้นงวดสุดท้าย</option></select></label>'+field('หมายเหตุ','note',l.note||'')+'</section><section id="preview"></section><button id="commit" class="primary">บันทึกสัญญา</button><button onclick="view(2)">ยกเลิก</button>'
- $('mode').value=l.mode||'cash';$('plan').selectedIndex=+!!l.balloon
+ $('app').innerHTML='<h2>'+(j<0?'สร้างสัญญา':'แก้ไขสัญญา')+'</h2><section id="fields">'+field('ชื่อลูกหนี้ / เลขสัญญา','person',l.name)+field('โทรศัพท์ (ถ้ามี)','phone',l.phone,'tel')+'<div class="grid">'+field('วันที่ให้ยืม','start',l.start,'date')+field('ครบกำหนด','end',l.end,'date')+'</div>'+field('เงินต้น (บาท)','amount',l.p/100||'','number')+'<label>วิธีคิดดอกเบี้ย<select id="mode"><option value="cash">จำนวนบาทตลอดสัญญา</option><option value="percent">% ตลอดสัญญา</option><option value="monthly">% ต่อเดือน · เศษเดือนเฉลี่ยตามวันในรอบ</option><option value="round">% ต่อเดือน · เศษเดือนคิดเต็มเดือน</option><option value="daily">% ต่อ 30 วัน ตามจำนวนวันจริง</option></select></label><div class="grid">'+field('ดอกตามวิธีที่เลือก','rate',l.rate,'number')+field('จำนวนงวด','terms',l.n,'number')+'</div><label>การรับเงิน<select id="plan"><option>แบ่งต้นและดอกแต่ละงวด</option><option>รับดอกแต่ละงวด คืนต้นงวดสุดท้าย</option><option>รับเฉพาะดอก · เลื่อนรอบทุกเดือน</option></select></label>'+field('หมายเหตุ','note',l.note||'')+'</section><section id="preview"></section><button id="commit" class="primary">บันทึกสัญญา</button><button onclick="view(2)">ยกเลิก</button>'
+ $('mode').value=l.mode||'cash';$('plan').selectedIndex=l.rolling?2:+!!l.balloon; if(l.pay.length||l.defer)$('end').disabled=true; if(l.defer)for(const id of ['terms','start','plan','amount','rate','mode'])$(id).disabled=true
  if(l.pay.length)for(let id of ['terms','start','plan','amount','rate','mode'])$(id).disabled=true
  function preview(){
- try{
+ if($('plan').selectedIndex===2){$('mode').value='monthly';$('terms').value=1}for(let id of ['mode','terms'])$(id).disabled=!!(l.pay.length||l.defer||$('plan').selectedIndex===2);try{
  let v=id=>$(id).value,b={...l,name:v('person').trim(),phone:v('phone'),note:v('note'),start:v('start'),end:v('end'),n:+v('terms'),mode:v('mode'),rate:+v('rate'),p:Math.round(v('amount')*100),balloon:!!$('plan').selectedIndex}
  if(!b.end||!b.start)throw Error('เลือกวันเริ่มและวันครบกำหนดเพื่อดูยอด')
  if(['amount','terms','rate'].some(id=>!v(id)||!$(id).validity.valid))throw Error('กรอกเงินต้น ดอก และจำนวนงวดให้ครบ')
- let a=schedule(b)
+ b.rolling=$('plan').selectedIndex===2;if(b.rolling){b.mode='monthly';b.n=1;b.balloon=true}let a=schedule(b);if(b.rolling){$('preview').innerHTML='<b>ดอกเต็มรอบ '+money(a[0].f)+' ต่อเดือน</b><small>ใช้อัตรา % ต่อเดือน · วันครบกำหนดคือนัดแรก · ไม่จำกัดงวด · ต้นคงเดิม</small>';return b}
  if(l.pay.some(r=>!r.void&&schedule(l)[r.i].due!==a[r.i].due))throw Error('วันที่ใหม่กระทบงวดที่รับเงินแล้ว กรุณาคงกำหนดเดิม')
  $('preview').innerHTML='<b>'+diff(b.start,b.end)+' วัน · รวม '+money(b.p+sum(a,'f'))+'</b><small>ดอก '+money(sum(a,'f'))+' · แบ่งช่วงวันเท่า ๆ กัน ปัดวันขึ้น</small>'+a.map(x=>'<div class="row item">'+date(x.due)+'<b>'+money(x.p+x.f)+'</b></div>').join('')
  return b
@@ -66,18 +125,19 @@ function edit(j=-1){screen='edit';
 }
 function detail(j){screen='detail';
  let l=data[j],a=schedule(l)
- $('app').innerHTML='<button onclick="view(2)">‹ สัญญา</button><article><small>ยอดที่เหลือรวมดอก</small><h1>'+money(sum(a))+'</h1>'+esc(l.name)+'<small>ต้นคงเหลือ '+money(sum(a,'capital'))+'</small></article><section>'+esc(l.phone)+' '+esc(l.note)+'<div class="row"><button onclick="edit('+j+')">แก้ไข</button><button onclick="window.print()">พิมพ์สรุป</button></div></section><h2>งวดรับเงิน</h2>'+a.map(x=>item({...x,j})+(x.left?'<button onclick="remind('+j+','+x.i+')">ข้อความแจ้งยอด · LINE</button>':'')).join('')+'<h2>ประวัติรับเงิน</h2>'+l.pay.map((r,i)=>'<section>'+date(r.date)+' · งวด '+(r.i+1)+' · '+money(r.a)+' '+esc(r.method)+(r.void?' · ยกเลิกแล้ว':' <button onclick="undo('+j+','+i+')">ย้อนรายการ</button>')+'</section>').join('')+'<details><summary>แก้ไขสัญญา '+l.history.length+' ครั้ง</summary>'+l.history.map(h=>'<p>'+esc(h.at)+' · เดิม '+esc(h.old.name)+' '+money(h.old.p)+' ถึง '+date(h.old.end)+'</p>').join('')+'</details>'
+ $('app').innerHTML='<button onclick="view(2)">‹ สัญญา</button><article><small>ยอดที่เหลือรวมดอก</small><h1>'+money(sum(a)+(l.rolling?sum(a,'capital'):0))+'</h1>'+esc(l.name)+'<small>ต้นคงเหลือ '+money(sum(a,'capital'))+'</small></article>'+info(j)+'<section>'+esc(l.phone)+' '+esc(l.note)+'<div class="row"><button onclick="edit('+j+')">แก้ไข</button><button onclick="window.print()">พิมพ์สรุป</button></div></section><h2>งวดรับเงิน</h2>'+a.map(x=>item({...x,j})+(x.left?'<button onclick="remind('+j+','+x.i+')">ข้อความแจ้งยอด · LINE</button>':'')).join('')+'<h2>ประวัติรับเงิน</h2>'+l.pay.map((r,i)=>'<section>'+date(r.date)+' · งวด '+((r.round??r.i)+1)+' · '+money(r.a)+' '+esc(r.method)+(l.rolling?' · ดอก '+money(r.interest)+' / ต้น '+money(r.a-r.interest):'')+(r.void?' · ยกเลิกแล้ว':l.closed||l.renewed||l.rolling&&(l.pay.slice(i+1).some(t=>!t.void)||l.anchorAt>r.round)?'':' <button onclick="undo('+j+','+i+')">ย้อนรายการ</button>')+'</section>').join('')+'<details><summary>แก้ไขสัญญา '+l.history.length+' ครั้ง</summary>'+l.history.map(h=>'<p>'+esc(h.at)+' · เดิม '+esc(h.old.name)+' '+money(h.old.p)+' ถึง '+date(h.old.end)+'</p>').join('')+'</details>'
  window.scrollTo(0,0)
 }
-async function undo(j,i){let d=structuredClone(data);if(confirm('ยกเลิกยอดรับนี้และคืนยอดเข้างวด?')){d[j].pay[i].void=new Date().toISOString();if(await save(d))detail(j)}}
+async function undo(j,i){if(data[j].closed||data[j].renewed)return;let d=structuredClone(data);if(confirm('ยกเลิกยอดรับนี้และคืนยอดเข้างวด?')){d[j].pay[i].void=new Date().toISOString();if(await save(d))detail(j)}}
 function collect(j,i){screen='collect';
  let l=data[j],x=schedule(l)[i]
- $('app').innerHTML='<h2>รับเงิน · '+esc(l.name)+'</h2><section>งวด '+(i+1)+' · '+date(x.due)+'<h1>'+money(x.left)+'</h1>'+field('รับจริง (แก้ยอดเพื่อรับบางส่วน)','paid',x.left/100,'number')+field('วันที่รับ','received',today(),'date')+'<select id="method"><option>โอน</option><option>เงินสด</option></select><p id="split"></p><button class="primary" id="record">ยืนยันรับเงิน</button></section><button onclick="view(page)">ยกเลิก</button>'
+ $('app').innerHTML='<h2>รับเงิน · '+esc(l.name)+'</h2><section>งวด '+((x.round??i)+1)+' · '+date(x.due)+'<h1>'+money(x.left)+'</h1>'+field('รับจริง (แก้ยอดเพื่อรับบางส่วน)','paid',x.left/100,'number')+field('วันที่รับ','received',today(),'date')+'<select id="method"><option>โอน</option><option>เงินสด</option></select><p id="split"></p><button class="primary" id="record">ยืนยันรับเงิน</button></section><button onclick="view(page)">ยกเลิก</button>'
+ $('app').insertAdjacentHTML('beforeend',manage(j,i));delayBind(j,i);if(l.rolling)$('record').textContent='รับดอก · ครบแล้วเลื่อนไปเดือนหน้า';
  function split(){let a=Math.round(100*$('paid').value),f=Math.min(a,Math.max(0,x.f-x.received));if(!(a>0&&a<=x.left)){$('split').textContent='โปรดระบุยอดไม่เกิน '+money(x.left);return a}$('split').textContent='ตัดดอกก่อน '+money(f)+' · ต้น '+money(a-f)+' · เหลือ '+money(x.left-a);return a}
  $('paid').oninput=split;split();window.scrollTo(0,0)
  $('record').onclick=async()=>{let a=split(),date=$('received').value
  if(!a||a<0||a>x.left||!$('paid').validity.valid||!date||date<l.start||date>today())return alert('ตรวจยอดและวันที่รับเงินจริง')
- let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
+ let d=structuredClone(data);if(l.rolling&&a===x.left&&!confirm('รับดอกครบ เลื่อนนัดเป็น '+dateLabel(monthAt(l.anchor||l.end,x.round+1-(l.anchorAt||0)))+' โดยต้นคงเดิม?'))return;d[j].pay.push({i,a,date,...(l.rolling?{interest:a,round:x.round,advance:a===x.left}:{}),method:$('method').value});if(await save(d))detail(j)}
 }
 function settings(){
  $('app').innerHTML='<section id="cloudPanel"></section><a href="./demo.html">ทดลอง 4 สัญญา · แยกจากข้อมูลจริง</a><h2>ข้อมูลในเครื่อง</h2><section>'+data.length+' สัญญา · ไม่มีการซิงก์ข้ามเครื่อง<p>ล้างข้อมูลเว็บหรือเปลี่ยนเครื่องอาจทำให้ข้อมูลหาย โปรดดาวน์โหลดสำรองเป็นประจำ</p><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label><p><a href="cloud.html">เข้าเวอร์ชันบัญชีเดิมเพื่อดาวน์โหลดสำรอง</a></p></section>'
@@ -129,7 +189,7 @@ function reminders(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[...lines,'END:VCALENDAR',''].join('\\r\\n')],{type:'text/calendar'}));a.download='Meetung.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function item(x){let l=data[x.j],status=!x.left?'ครบแล้ว':(x.received?'บางส่วน · ':'')+(x.late>0?'ค้าง '+x.late+' วัน':x.late===0?'วันนี้':'อีก '+(-x.late)+' วัน')
-return '<div class="row item"><button class="flat" onclick="detail('+x.j+')">'+esc(l.name)+'<small>'+(screen==='view'&&(page===0||page===5)?'งวด ':date(x.due)+' · ')+(x.i+1)+'/'+l.n+'</small></button><div class="right"><b>'+money(x.left)+'</b><small class="'+(x.left&&x.late>0?'late':'ok')+'">'+status+'</small></div>'+(x.left?'<button onclick="collect('+x.j+','+x.i+')">รับเงิน</button>':'')+'</div>'}
+return '<div class="row item"><button class="flat" onclick="detail('+x.j+')">'+esc(l.name)+'<small>'+(screen==='view'&&(page===0||page===5)?'งวด ':date(x.due)+' · ')+(l.rolling?'ดอก '+(x.round+1):(x.i+1)+'/'+l.n)+'</small></button><div class="right"><b>'+money(x.left)+'</b><small class="'+(x.left&&x.late>0?'late':'ok')+'">'+status+'</small></div>'+(x.left?'<button onclick="collect('+x.j+','+x.i+')">รับเงิน</button>':'')+'</div>'}
 const icon=d=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
 let filter='all',privateMode=false
 const inDays=n=>iso(new Date(Date.parse(today())+day*n))
@@ -172,7 +232,7 @@ function list(q){
  })
  $('list').innerHTML='<small>จัดกลุ่มตามชื่อและเบอร์ที่ตรงกัน · แตะเพื่อดูสัญญา</small>'+([...groups.values()].filter(g=>g.some(j=>(data[j].name+' '+data[j].phone).includes(q))).map(g=>{
  const l=data[g[0]],a=g.flatMap(j=>schedule(data[j])),next=a.filter(x=>x.left).sort((a,b)=>a.due.localeCompare(b.due))[0]
- return '<details><summary>'+esc(l.name)+' · '+g.length+' สัญญา<small>เหลือ '+money(sum(a))+' · '+(next?'งวดแรกที่เหลือ '+date(next.due):'รับครบ')+'</small></summary><p>รับรวม '+money(sum(a,'received'))+'</p>'+g.map(j=>'<button class="flat item" onclick="detail('+j+')">'+date(data[j].start)+' – '+date(data[j].end)+'<small>คงเหลือ '+money(sum(schedule(data[j])))+' › ดูประวัติ</small></button>').join('')+'</details>'
+ return '<details><summary>'+esc(l.name)+' · '+g.length+' สัญญา<small>ต้นเหลือ '+money(sum(a,'capital'))+' · '+(next?'งวดแรกที่เหลือ '+date(next.due):'รับครบ')+'</small></summary><p>รับรวม '+money(g.reduce((s,j)=>s+data[j].pay.reduce((v,r)=>v+(r.void?0:r.a),0),0))+' · ดอกรวม '+money(g.reduce((s,j)=>s+interest(data[j]),0))+'</p>'+g.map(j=>'<button class="flat item" onclick="detail('+j+')">'+date(data[j].start)+' – '+date(data[j].rolling?schedule(data[j])[0].due:data[j].end)+'<small>คงเหลือ '+money(sum(schedule(data[j]))+(data[j].rolling?sum(schedule(data[j]),'capital'):0))+' › ดูประวัติ</small></button>').join('')+'</details>'
  }).join('')||'ไม่พบสัญญา')
 }
 function report(){
@@ -184,7 +244,7 @@ function report(){
 }
 function remind(j,i){
  let x=schedule(data[j])[i]
- $('message').value='สวัสดีค่ะ คุณ'+data[j].name+' ขอแจ้งยอดคงเหลืองวดที่ '+(i+1)+' จำนวน '+money(x.left)+' กำหนดวันที่ '+date(x.due)+' หากชำระแล้วรบกวนแจ้งด้วยค่ะ ขอบคุณค่ะ'
+ $('message').value='สวัสดีค่ะ คุณ'+data[j].name+' ขอแจ้งยอดคงเหลืองวดที่ '+((x.round??i)+1)+' จำนวน '+money(x.left)+' กำหนดวันที่ '+date(x.due)+' หากชำระแล้วรบกวนแจ้งด้วยค่ะ ขอบคุณค่ะ'
  $('copied').textContent='ตรวจข้อความก่อนคัดลอกไปวางใน LINE'
  $('noteBox').showModal()
 }
