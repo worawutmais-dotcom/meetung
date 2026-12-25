@@ -1,0 +1,54 @@
+begin;
+lock table public.ledgers in share row exclusive mode;
+create schema meetung;
+revoke all on schema meetung from public;
+create table public.borrowers(owner uuid references auth.users on delete cascade,id uuid,name text not null,phone text,primary key(owner,id));
+create table public.contracts(owner uuid,id uuid,borrower uuid,principal bigint check(principal>0),starts date,ends date check(ends>starts),terms integer check(terms between 1 and 360),details jsonb,primary key(owner,id),foreign key(owner,borrower) references public.borrowers on delete cascade);
+create table public.receipts(owner uuid,id uuid,contract uuid,installment int check(installment>=0),amount bigint check(amount>0),received date,voided timestamptz,method text,primary key(owner,id),foreign key(owner,contract) references public.contracts on delete cascade);
+create index on public.receipts(owner,contract,installment);
+create index on public.contracts(owner,ends);
+create table public.snapshots(owner uuid references auth.users on delete cascade, revision int, saved_at timestamptz default now(), entries jsonb,primary key(owner,revision));
+alter table public.borrowers enable row level security;
+revoke all on public.borrowers from public,anon,authenticated;
+grant select on public.borrowers to authenticated;
+create policy mine on public.borrowers for select to authenticated using(owner=(select auth.uid()));
+alter table public.contracts enable row level security;
+revoke all on public.contracts from public,anon,authenticated;
+grant select on public.contracts to authenticated;
+create policy mine on public.contracts for select to authenticated using(owner=(select auth.uid()));
+alter table public.receipts enable row level security;
+revoke all on public.receipts from public,anon,authenticated;
+grant select on public.receipts to authenticated;
+create policy mine on public.receipts for select to authenticated using(owner=(select auth.uid()));
+alter table public.snapshots enable row level security;
+revoke all on public.snapshots from public,anon,authenticated;
+grant select on public.snapshots to authenticated;
+create policy mine on public.snapshots for select to authenticated using(owner=(select auth.uid()));
+create function meetung.project() returns trigger language plpgsql security definer set search_path='' as $$
+declare l jsonb; r jsonb; cid uuid; bid uuid; rid uuid; ids uuid[]:='{}'; bids uuid[]:='{}'; receipts_ids uuid[]:='{}';
+begin
+if jsonb_typeof(new.entries) is distinct from 'array' or (tg_op='UPDATE' and new.revision<>old.revision+1) or (tg_op='INSERT' and new.revision<>1) then raise exception 'invalid revision'; end if;
+for l in select value from jsonb_array_elements(new.entries) loop
+ cid:=coalesce((l->>'id')::uuid,gen_random_uuid());bid:=coalesce((l->>'borrowerId')::uuid,cid);
+ if cid=any(ids) then raise exception 'duplicate contract';end if;
+ ids:=array_append(ids,cid); bids:=array_append(bids,bid);
+ insert into public.borrowers values(new.owner,bid,l->>'name',l->>'phone') on conflict(owner,id) do update set name=excluded.name,phone=excluded.phone;
+ insert into public.contracts values(new.owner,cid,bid,(l->>'p')::bigint,(l->>'start')::date,(l->>'end')::date,(l->>'n')::int,l-'pay') on conflict(owner,id) do update set borrower=excluded.borrower,principal=excluded.principal,starts=excluded.starts,ends=excluded.ends,terms=excluded.terms,details=excluded.details;
+ for r in select value from jsonb_array_elements(l->'pay') loop
+ rid:=coalesce((r->>'id')::uuid,gen_random_uuid());
+ if rid=any(receipts_ids) or (r->>'i')::int >= (l->>'n')::int then raise exception 'invalid receipt';end if;
+ receipts_ids:=array_append(receipts_ids,rid);
+ insert into public.receipts values(new.owner,rid,cid,(r->>'i')::int,(r->>'a')::bigint,(r->>'date')::date,(r->>'void')::timestamptz,r->>'method') on conflict(owner,id) do update set contract=excluded.contract,installment=excluded.installment,amount=excluded.amount,received=excluded.received,voided=excluded.voided,method=excluded.method;
+ end loop;
+end loop;
+delete from public.receipts where owner=new.owner and not(id=any(receipts_ids));
+delete from public.contracts where owner=new.owner and not(id=any(ids));
+delete from public.borrowers where owner=new.owner and not(id=any(bids));
+insert into public.snapshots(owner,revision,entries) values(new.owner,new.revision,new.entries);
+delete from public.snapshots where owner=new.owner and revision<=new.revision-50;
+return new;
+end $$;
+revoke all on function meetung.project() from public,anon,authenticated;
+create trigger ledger_sync after insert or update on public.ledgers for each row execute function meetung.project();
+update public.ledgers set revision=revision+1;
+commit;
