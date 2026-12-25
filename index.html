@@ -276,6 +276,7 @@ function home(){
  '<div class="row"><h2>ใครคืนวันไหน</h2><small>'+date(today())+'</small></div><div class="filters">'+[['all','ทั้งหมด'],['late','ค้าง'],['now','วันนี้'],['soon','7 วันถัดไป']].map(([k,t])=>'<button value="'+k+'" class="'+(filter===k?'active':'')+'" onclick="filter=this.value;home()">'+t+'</button>').join('')+'</div><section id="queue"></section>'+
  '<section><div class="row"><b>แผนรับ 14 วันรวมวันนี้</b><b>'+money(points.reduce((a,b)=>a+b,0))+'</b></div><div class="spark">'+points.map((v,i)=>'<button aria-label="'+date(inDays(i))+'" onclick="selected=inDays('+i+');view(1)"><i style="height:'+Math.max(3,48*v/Math.max(1,...points))+'px"></i>'+Number(inDays(i).slice(-2))+'</button>').join('')+'</div></section>'
  queue('')
+ if(!data.length)$('queue').insertAdjacentHTML('beforeend','<p><button onclick="importOld()">นำเข้าข้อมูลเดิมจากเครื่องนี้</button></p>')
 }
 function queue(q){
  const rows=events().filter(x=>x.left&&(data[x.j].name+' '+data[x.j].phone).includes(q)&&(page===5||filter==='all'||filter==='late'&&x.late>0||filter==='now'&&!x.late||filter==='soon'&&x.late<0&&x.late>=-7))
@@ -318,7 +319,7 @@ function calendar(){
  $('app').innerHTML=h+'</div><small>บาทโดยประมาณ · K พัน · M ล้าน · ✓ รับครบ</small><h2>'+date(selected)+' · '+money(sum(s))+'</h2>'+(s.map(item).join('')||'ไม่มีงวดในวันนี้')+'<section><button onclick="reminders()">ส่งออกวันเตือน (.ics)</button><small>นำไฟล์เข้าปฏิทินมือถือเพื่อตั้งเตือน 09.00 น. ก่อน 1 วันและวันครบกำหนดตั้งแต่วันนี้ ไม่แนบชื่อหรือยอด ไม่อัปเดตเมื่อแก้สัญญาหรือรับเงิน</small></section>'
 }
 const endpoint='https://ozukgwpljepsnirppuma.supabase.co',apikey='sb_publishable_XEjgwx_x7MsTFjEwp0JPow_0qNf7IW8'
-const vaultName='mt.personal.backup.v1', enc=new TextEncoder()
+const vaultName='mt.shared.v9', enc=new TextEncoder()
 let uploading=false,recovering=false
 const vault=()=>JSON.parse(localStorage.getItem(vaultName)||'null')
 const hex=a=>Array.from(new Uint8Array(a),x=>x.toString(16).padStart(2,'0')).join('')
@@ -368,7 +369,7 @@ async function save(rows){
  const last=(await readVersions())[0]
  if((last?.revision||0)!==revision){location.reload();return false}
  let v=vault()
- if(!v){v={key:secret()};localStorage.setItem(vaultName,JSON.stringify(v))}
+ if(!v)return false
  const uid=crypto.randomUUID()
  statusCloud('กำลังบันทึกใน Supabase…')
  let result
@@ -430,23 +431,24 @@ async function useServer(){
  }catch{alert('โหลดไม่สำเร็จ ข้อมูลเดิมยังอยู่')}
  finally{recovering=false;document.body.inert=false}
 }
-const linkKey='mt.pair.link'
-function linkPanel(){
- const v=vault()
- $('cloudPanel').insertAdjacentHTML('afterbegin','<section><b>เชื่อมมือถือด้วย PIN กลาง</b><p>สร้างลิงก์ประจำสมุด แล้วบอก PIN แยกจากลิงก์ เครื่องใหม่ใส่ครั้งเดียวและจัดการได้ทุกอย่าง</p><div id="shareArea"></div><button class="primary" id="pairSetup">'+(localStorage.getItem(linkKey)?'เปลี่ยน PIN และลิงก์':'ตั้ง PIN กลาง 6 หลัก')+'</button><small>เปลี่ยน PIN แล้วลิงก์เดิมจะใช้เพิ่มเครื่องไม่ได้ เครื่องที่เชื่อมแล้วจะยังใช้ได้</small></section>')
- if(localStorage.getItem(linkKey))shareLink()
- $('pairSetup').onclick=async()=>{
- if(uploading||recovering)return alert('กำลังซิงก์ ลองอีกครั้ง')
- if(!revision&&!vault()?.version){if(!await save([]))return}
- if(!vault()?.version||dirty||conflicted||stale)return alert('รอซิงก์ข้อมูลให้สำเร็จก่อน')
- pinPage(crypto.randomUUID(),true)
+const sharedBook='f6c76773-3f63-4aef-8157-dc319f4cc6a6',linkKey='mt.shared.book'
+async function importOld(){
+ const rows=await new Promise((resolve,reject)=>{
+ const req=indexedDB.open('meetung-personal')
+ req.onupgradeneeded=()=>req.transaction.abort()
+ req.onerror=()=>resolve([])
+ req.onsuccess=()=>{
+ const old=req.result
+ if(!old.objectStoreNames.contains('versions')){old.close();resolve([]);return}
+ const q=old.transaction('versions').objectStore('versions').openCursor(null,'prev')
+ q.onsuccess=()=>{resolve(q.result?.value.entries||[]);old.close()}
+ q.onerror=()=>reject(q.error)
  }
-}
-function shareLink(){
- const url=new URL('./',location.href);url.hash='book='+localStorage.getItem(linkKey)
- $('shareArea').innerHTML='<button id="copyBook">คัดลอกลิงก์ประจำสมุด</button><input id="shareUrl" readonly hidden><p></p>'
- $('shareUrl').value=url.href
- $('copyBook').onclick=async()=>{try{await navigator.clipboard.writeText(url.href);$('copyBook').textContent='คัดลอกแล้ว'}catch{$('shareUrl').hidden=false;$('shareUrl').select()}}
+ })
+ if(!rows.length)return alert('ไม่พบรายการเดิมในเบราว์เซอร์นี้')
+ const fresh=rows.filter(l=>!data.some(t=>JSON.stringify(t)===JSON.stringify(l)))
+ if(!fresh.length)return alert('มีรายการเหล่านี้ในสมุดกลางแล้ว')
+ if(confirm('เพิ่มจากเครื่องนี้ '+fresh.length+' สัญญา โดยไม่ลบสัญญาเดิม ตรวจชื่อและยอดเพื่อป้องกันการเพิ่มซ้ำ\n'+fresh.map(l=>l.name+' · '+money(sum(schedule(l),'capital'))).join('\n'))&&await save([...data,...fresh]))view(0)
 }
 async function pinKeys(book,pin){
  const material=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits'])
@@ -456,7 +458,7 @@ async function pinKeys(book,pin){
 function pinPage(book,setup){
  recovering=true;screen='pair'
  $('tabs').hidden=true;$('tabs').style.display='none';$('tools').hidden=true;$('cloudState').hidden=true
- $('app').innerHTML='<section><h2>'+(setup?'ตั้ง PIN กลาง':'เปิดสมุดที่แชร์')+'</h2><p>'+(setup?'ใช้ตัวเลข 6 หลัก ส่ง PIN แยกจากลิงก์':'ใส่ PIN 6 หลักครั้งเดียว เครื่องนี้จะจดจำสิทธิ์ดูและแก้ไขข้อมูล')+'</p><form id="pairForm"><input id="pin" aria-label="PIN" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required placeholder="PIN 6 หลัก">'+(setup?'<input id="again" type="password" autocomplete="off" inputmode="numeric" maxlength="6" required placeholder="ยืนยัน PIN">':'')+'<p id="pinMsg" role="status"></p><button class="primary" id="pairConfirm">'+(setup?'บันทึก PIN':'เชื่อมเครื่องนี้')+'</button></form><button id="cancelPair">กลับ</button></section>'
+ $('app').innerHTML='<section><h2>'+(setup?'ตั้ง PIN กลาง':'เปิดสมุดกลาง Meetung')+'</h2><p>'+(setup?'ใช้ตัวเลข 6 หลัก ส่ง PIN แยกจากลิงก์':'ใส่ PIN 6 หลักครั้งเดียว เครื่องนี้จะจดจำสิทธิ์ดูและแก้ไขข้อมูล')+'</p><form id="pairForm"><input id="pin" aria-label="PIN" type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required placeholder="PIN 6 หลัก">'+(setup?'<input id="again" type="password" autocomplete="off" inputmode="numeric" maxlength="6" required placeholder="ยืนยัน PIN">':'')+'<p id="pinMsg" role="status"></p><button class="primary" id="pairConfirm">'+(setup?'บันทึก PIN':'เชื่อมเครื่องนี้')+'</button></form><button id="cancelPair" hidden>กลับ</button></section>'
  window.scrollTo(0,0)
  $('cancelPair').onclick=()=>location.replace('./')
  $('pairForm').onsubmit=async e=>{
@@ -474,7 +476,7 @@ function pinPage(book,setup){
  const response=await fetch(endpoint+'/rest/v1/rpc/mt_book_pin',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(20000)})
  if(!response.ok)throw Error()
  const box=await response.json()
- if(box==='invalid'||box==='wait'){$('pinMsg').textContent=box==='wait'?'ลองใหม่หลัง 15 นาที':'PIN ไม่ถูกต้องหรือลิงก์หมดอายุ';$('pin').value='';return}
+ if(box==='invalid'||box==='wait'){$('pinMsg').textContent=box==='wait'?'ลองใหม่หลัง 15 นาที':'PIN ไม่ถูกต้อง';$('pin').value='';return}
  if(!setup){
  const raw=Uint8Array.from(atob(box),c=>c.charCodeAt(0))
  const s=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},key,raw.slice(12)))
@@ -482,48 +484,19 @@ function pinPage(book,setup){
  const r=await remote(s),rows=await unpack(s,r)
  if(!vault()){
  if(!await cacheRows(rows,r.version,r.version))return
- localStorage.setItem(vaultName,JSON.stringify({key:s,version:r.version,local:r.version,rev:revision,saved:r.saved}))
+ localStorage.setItem(vaultName,JSON.stringify({key:s,version:r.version,local:r.version,rev:revision,kept:true,saved:r.saved}))
  }
  }else if(box!=='ok')throw Error()
  localStorage.setItem(linkKey,book);if(!dirty)base=vault().version
  history.replaceState(null,'',location.pathname)
- $('tabs').hidden=false;$('tabs').style.display='';$('cloudState').hidden=false;recovering=false;view(setup?3:0);syncCloud()
+ $('tabs').hidden=false;$('tabs').style.display='';$('cloudState').hidden=false;recovering=false;view(0);syncCloud()
  }catch{$('pinMsg').textContent='เชื่อมต่อไม่ได้ โปรดตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง'}
  finally{if($('pairConfirm'))$('pairConfirm').disabled=false}
  }
 }
-window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#book='))location.reload()})
-
 function cloudPanel(){
- const v=vault()
- $('cloudPanel').innerHTML='<b>ฐานข้อมูลกลาง · Supabase</b><p>ข้อมูลเข้ารหัส ใช้รหัสเดียวกันทุกเครื่อง ตรวจยอดทุก 15 วินาทีขณะเปิดแอป หากออฟไลน์จะพักรายการไว้ในเครื่อง</p><button onclick="syncCloud(true)">โหลดข้อมูลล่าสุด</button>'+
- (v?'<p>เก็บรหัสแยกจากมือถือ ผู้ถือรหัสเปิดข้อมูลได้ หากเสียทั้งเครื่องและรหัสจะกู้ไม่ได้</p><button id="reveal">ดูรหัสเชื่อมเครื่อง / กู้คืน</button><div id="secretBox" hidden><textarea readonly id="code" rows="2"></textarea><button id="copyCode">คัดลอก</button> <button id="kept">เก็บไว้แล้ว</button></div>':'')+
- (!revision?'<h2>เชื่อมเครื่องใหม่</h2><input id="recoverKey" type="password" autocomplete="off" placeholder="วางรหัสกู้คืน 32 ตัว"><button class="primary" onclick="recoverCloud()">เชื่อมกับ Supabase</button>':'<p>บนเครื่องใหม่ ให้ใส่รหัสนี้ในเมนูข้อมูลก่อนสร้างรายการแรก</p>')
- linkPanel()
- if(conflicted)$('cloudPanel').insertAdjacentHTML('afterbegin','<section class="late">มีการแก้ทั้งสองเครื่อง ระบบหยุดส่งเพื่อป้องกันยอดทับกัน เก็บสำเนาไว้เทียบ แล้วลงเฉพาะรายการที่ขาดอีกครั้ง<p><button onclick="backup()">ดาวน์โหลดสำเนาเครื่องนี้</button></p><button onclick="useServer()">ใช้ข้อมูลกลางแทน</button></section>')
- if(v){
- $('reveal').onclick=()=>{$('secretBox').hidden=false;$('code').value=v.key.match(/.{4}/g).join('-')}
- $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copyCode').textContent='คัดลอกแล้ว'}catch{$('code').select()}}
- $('kept').onclick=()=>{localStorage.setItem(vaultName,JSON.stringify({...vault(),kept:true}));$('secretBox').hidden=true;syncCloud()}
- }
-}
-async function recoverCloud(){
- if(revision||recovering||uploading)return
- const key=$('recoverKey').value.toLowerCase().replace(/[\s-]/g,'')
- if(!/^[a-f0-9]{32}$/.test(key))return alert('ตรวจรหัสกู้คืน 32 ตัว')
- recovering=true;document.body.inert=true
- try{
- const r=await remote(key)
- if(!r)throw Error()
- const raw=Uint8Array.from(atob(r.packet),c=>c.charCodeAt(0))
- const rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(key),raw.slice(12))))
- rows.forEach(schedule)
- if(!confirm('กู้คืน '+rows.length+' สัญญา ณ '+new Date(r.saved).toLocaleString('th-TH')+' ลงเครื่องนี้?'))return
- if(!await cacheRows(rows,r.version,r.version))return
- localStorage.setItem(vaultName,JSON.stringify({key,version:r.version,local:r.version,rev:revision,saved:r.saved,kept:true}))
- base=r.version;dirty=false;view(0)
- }catch{alert('กู้คืนไม่สำเร็จ ตรวจรหัสและอินเทอร์เน็ต')}
- finally{document.body.inert=false;recovering=false;syncCloud()}
+ $('cloudPanel').innerHTML='<b>สมุดกลาง · Supabase</b><p>เปิดลิงก์หลักบนมือถือเครื่องใหม่แล้วใส่ PIN กลางครั้งเดียว ทุกเครื่องที่เชื่อมแล้วดูและแก้ไขข้อมูลได้</p><button onclick="syncCloud(true)">โหลดข้อมูลล่าสุด</button><p><button onclick="importOld()">ตรวจและนำเข้าสัญญาเดิมจากเครื่องนี้</button></p><small>ตรวจยอดทุก 15 วินาที ขณะออฟไลน์จะรอส่งเมื่อกลับมาออนไลน์</small>'
+ if(conflicted)$('cloudPanel').insertAdjacentHTML('afterbegin','<section class="late">ข้อมูลชนกัน เก็บสำเนาก่อนโหลดข้อมูลกลาง<p><button onclick="backup()">ดาวน์โหลดสำเนา</button></p><button onclick="useServer()">ใช้ข้อมูลกลางแทน</button></section>')
 }
 window.addEventListener('online',syncCloud)
 setInterval(()=>{if(!document.hidden)syncCloud()},15000)
@@ -533,20 +506,18 @@ window.addEventListener('offline',()=>statusCloud('ออฟไลน์ · แ�
 async function openLocal(){
  theme(localStorage.getItem('maeSkin')||'light')
  db=await new Promise((resolve,reject)=>{
- const req=indexedDB.open('meetung-personal',1)
+ const req=indexedDB.open('meetung-shared-v9',1)
  req.onupgradeneeded=()=>req.result.createObjectStore('versions',{keyPath:'revision'})
  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
  })
  const [last]=await readVersions()
  data=last?.entries||[];revision=last?.revision||0
- if(last&&!vault())localStorage.setItem(vaultName,JSON.stringify({key:secret()}))
+ if(!vault()){pinPage(sharedBook,false);return}
  const v=vault()
  const ack=last&&v?.version&&v.rev===revision&&(v.local===last.uid||!last.uid)
  base=ack?v.version:last&&Object.hasOwn(last,'parent')?last.parent:v?.version||null
  dirty=!!last&&!ack&&(!last.uid||last.uid!==base)
  if(last&&!last.uid&&!v.pending)localStorage.setItem(vaultName,JSON.stringify({...v,pending:crypto.randomUUID()}))
- const book=location.hash.match(/^#book=([\da-f-]{36})$/)?.[1]
- if(book&&(!v||localStorage.getItem(linkKey)!==book)){pinPage(book,false);return}
  view(0);syncCloud()
 }
 openLocal().catch(()=>{$('app').textContent='เปิดข้อมูลในเครื่องไม่ได้ กรุณาเปิดใน Safari หรือ Chrome โหมดปกติ'})
