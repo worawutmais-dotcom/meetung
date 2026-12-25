@@ -7,7 +7,7 @@ body{background:var(--bg);padding-top:max(12px,env(safe-area-inset-top))}header{
 nav button{font-size:12px;display:grid;justify-items:center;gap:4px}nav .plus svg{background:#106450;color:white;border-radius:12px;padding:5px;width:34px;height:34px;margin-top:-12px}nav{z-index:4}button.eye{color:white;background:#ffffff14;border:none;font-size:13px}article{padding:14px 19px 19px}article b{font-size:18px}article h1{font-size:clamp(28px,8vw,39px)}.filters,.spark{display:flex;gap:4px}.filters button{flex:auto;font-size:13px;padding:4px}.stamp{font-size:13px;font-weight:650;margin-top:12px}.stamp:first-child{margin-top:0}.item{padding:10px 0;margin-top:5px}.item .flat{min-width:75px}.item button:not(.flat){background:#12634f;color:white;border:none;font-size:13px}.item .right{max-width:42%}.spark button{display:flex;flex:1;flex-direction:column;justify-content:end;align-items:center;padding:0;border:none;font-size:10px;height:76px;gap:4px}.spark i{background:var(--accent);width:100%;border-radius:4px}dialog,textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,400px)}dialog::backdrop{background:#10252099}textarea{width:100%;font:inherit;padding:10px}#sync{margin-top:-10px}#tools button{padding:6px;font-size:13px}header{margin-bottom:4px}.week button{min-height:52px}details .flat{width:100%}#queue{padding:13px}body:has(#pinForm) #tools,body:has(#pinForm) #tabs{display:none}
 #fields section>b{display:block;margin-bottom:12px;color:var(--accent)}#fields label{font-size:14px}#fields section{padding:16px}#fields input,#fields select{margin-bottom:10px}#fields #plan{font-size:15px}#fields [hidden]{display:none}#preview{border-left:4px solid var(--accent)}#split .row{margin:7px 0}#principalOnly{color:var(--accent);width:100%;margin:8px 0 14px}</style>
 <header><div><div style="display:flex;align-items:center;gap:10px"><img width="46" height="46" src="lucky.svg" alt=""><div><strong style="font:600 25px system-ui;letter-spacing:-1px">Meetung</strong><small>สมุดรับเงินส่วนตัว</small></div></div></div><div id="tools" hidden><button onclick="view(3)">ข้อมูล</button></div><button onclick="theme()" aria-label="เปลี่ยนธีม">◐</button></header>
-<dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><button id="cloudState" style="width:100%;font-size:13px;color:var(--accent)" onclick="view(3)">ข้อมูลสำรอง</button><main id="app"></main><nav id="tabs"></nav>
+<dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><button id="cloudState" style="width:100%;font-size:13px;color:var(--accent)" onclick="view(3)">กำลังตรวจยอด</button><main id="app"></main><nav id="tabs"></nav>
 <script>
 const $=id=>document.getElementById(id), key='mae:new:1', day=86400000
 const iso=d=>d.toISOString().slice(0,10),today=()=>iso(new Date(Date.now()-new Date().getTimezoneOffset()*60000)),diff=(a,b)=>(Date.parse(b)-Date.parse(a))/day
@@ -198,12 +198,12 @@ function collect(j,i){screen='collect';
  let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
 }
 function settings(){
- $('app').innerHTML='<section id="cloudPanel"></section><a href="./demo.html">ทดลอง 4 สัญญา · แยกจากข้อมูลจริง</a><h2>ข้อมูลในเครื่อง</h2><section>'+data.length+' สัญญา · ไม่มีการซิงก์ข้ามเครื่อง<p>ล้างข้อมูลเว็บหรือเปลี่ยนเครื่องอาจทำให้ข้อมูลหาย โปรดดาวน์โหลดสำรองเป็นประจำ</p><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label><p><a href="cloud.html">เข้าเวอร์ชันบัญชีเดิมเพื่อดาวน์โหลดสำรอง</a></p></section>'
+ $('app').innerHTML='<section id="cloudPanel"></section><a href="./demo.html">ทดลอง 4 สัญญา · แยกจากข้อมูลจริง</a><h2>ประวัติในเครื่อง</h2><section>'+data.length+' สัญญา · ซิงก์ผ่าน Supabase<p>ล้างข้อมูลเว็บหรือเปลี่ยนเครื่องอาจทำให้ข้อมูลหาย โปรดดาวน์โหลดสำรองเป็นประจำ</p><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label><p><a href="cloud.html">เข้าเวอร์ชันบัญชีเดิมเพื่อดาวน์โหลดสำรอง</a></p></section>'
  cloudPanel()
  $('restore').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text())
  if(!['Meetung-1','Mae-new-1'].includes(b.format)||!Array.isArray(b.data))throw Error()
  for(let l of b.data){if(!Number.isInteger(l.n)||!Array.isArray(l.history)||!Array.isArray(l.pay)||!Number.isSafeInteger(l.p)||!['daily','cash','percent','monthly','round'].includes(l.mode)||l.pay.some(r=>!Number.isInteger(r.i)||r.i<0||r.i>=l.n||!Number.isSafeInteger(r.a)||r.a<=0||!Number.isFinite(Date.parse(r.date))))throw Error();schedule(l)}
- if(confirm('แทนที่ข้อมูลในเครื่องนี้ด้วย '+b.data.length+' สัญญา?')&&await save(b.data))view(0)
+ if(confirm('แทนที่ข้อมูลทุกเครื่องด้วย '+b.data.length+' สัญญา?')&&await save(b.data))view(0)
  }catch{alert('อ่านไฟล์ไม่ได้หรือเป็นข้อมูลคนละรุ่น')}}
 }
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'Meetung-1',data})]));a.download='Meetung-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -215,7 +215,7 @@ function readVersions(){
  req.onsuccess=()=>resolve(req.result.reverse());req.onerror=()=>reject(req.error)
  })
 }
-async function save(d,uid=crypto.randomUUID()){
+async function cacheRows(d,uid,parent){
  if(!db)return false
  return new Promise(resolve=>{
  let tx,conflict=false
@@ -224,10 +224,10 @@ async function save(d,uid=crypto.randomUUID()){
  const store=tx.objectStore('versions'),req=store.openCursor(null,'prev')
  req.onsuccess=()=>{
  if((req.result?.key||0)!==revision){conflict=true;tx.abort();return}
- store.add({uid,revision:revision+1,at:Date.now(),entries:d})
+ store.add({uid,parent,revision:revision+1,at:Date.now(),entries:d})
  if(revision>=50)store.delete(revision-49)
  }
- tx.oncomplete=()=>{revision++;data=d;resolve(true);syncCloud()}
+ tx.oncomplete=()=>{revision++;data=d;resolve(true)}
  tx.onabort=()=>{alert(conflict?'ข้อมูลเปลี่ยนในอีกหน้า กรุณาโหลดใหม่':'บันทึกไม่สำเร็จ ตรวจพื้นที่ว่างในเครื่อง');resolve(false)}
  }catch{alert('บันทึกไม่ได้ กรุณาสำรองข้อมูล');resolve(false)}
  })
@@ -235,7 +235,7 @@ async function save(d,uid=crypto.randomUUID()){
 async function versions(){
  const rows=await readVersions()
  $('versions').innerHTML=rows.map((r,i)=>'<p>'+new Date(r.at).toLocaleString('th-TH')+' · '+r.entries.length+' สัญญา '+(i?'<button>คืนค่า</button>':'ปัจจุบัน')+'</p>').join('')||'ยังไม่มีข้อมูล'
- $('versions').querySelectorAll('button').forEach((b,i)=>b.onclick=async()=>{if(confirm('คืนค่าทุกสัญญาในเครื่องเป็นรุ่นที่เลือก?')&&await save(rows[i+1].entries))view(0)})
+ $('versions').querySelectorAll('button').forEach((b,i)=>b.onclick=async()=>{if(confirm('คืนค่าทุกสัญญาทุกเครื่องเป็นรุ่นที่เลือก?')&&await save(rows[i+1].entries))view(0)})
 }
 function reminders(){
  const dates=[...new Set(events().filter(x=>x.left&&x.late<=0).map(x=>x.due))]
@@ -333,40 +333,109 @@ async function remote(s,args={}){
 function statusCloud(msg){
  $('cloudState').textContent=msg
 }
-async function syncCloud(){
- if(uploading||recovering||!db)return
- uploading=true
- let rev
- try{
- const [row]=await readVersions()
- if(!row){statusCloud('เครื่องใหม่? กู้คืนด้วยรหัส ›');return}
- rev=row.revision
- let v=vault()
- if(!v){v={key:secret(),rev:0};localStorage.setItem(vaultName,JSON.stringify(v))}
- const done=()=>statusCloud('✓ สำรอง '+new Date(v.saved).toLocaleString('th-TH')+(v.kept?'':' · เก็บรหัสกู้คืน ›'))
- if(v.rev===rev&&v.local===row.uid){done();return}
- statusCloud('กำลังสำรองไป Supabase…')
+let base=null,dirty=false,conflicted=false,stale=false
+const readyText=()=> '✓ Supabase · ตรวจแล้ว '+new Date().toLocaleTimeString('th-TH')+(vault()?.kept?'':' · เก็บรหัสเชื่อมเครื่อง ›')
+async function unpack(key,r){
+ const raw=Uint8Array.from(atob(r.packet),c=>c.charCodeAt(0))
+ const rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(key),raw.slice(12))))
+ rows.forEach(schedule);return rows
+}
+async function pushRows(key,rows,uid){
  const iv=crypto.getRandomValues(new Uint8Array(12))
- const bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(v.key),enc.encode(JSON.stringify(row.entries))))
+ const bytes=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(key),enc.encode(JSON.stringify(rows))))
  let raw=String.fromCharCode(...iv)
  for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192))
  const packet=btoa(raw)
- if(packet.length>2097152){statusCloud('ข้อมูลเกินขนาด · ดาวน์โหลดไฟล์สำรอง');return}
- const next_id=row.uid||v.pending||crypto.randomUUID()
- if(!row.uid){v.pending=next_id;localStorage.setItem(vaultName,JSON.stringify(v))}
- const result=await remote(v.key,{previous:v.version||null,next_id,packet})
- if(!result||result.version!==next_id){statusCloud('สำรองหยุด · ข้อมูลคลาวด์เปลี่ยนแล้ว');return}
- if(vault()?.key!==v.key)return
- v={...vault(),rev,pending:null,local:row.uid,version:next_id,saved:result.saved}
- localStorage.setItem(vaultName,JSON.stringify(v));done()
- }catch{statusCloud('ยังไม่สำรอง · จะลองใหม่เมื่อออนไลน์')}
- finally{uploading=false;if(rev&&revision>rev)setTimeout(syncCloud,500)}
+ if(packet.length>2097152)throw Error('size')
+ return remote(key,{previous:base,next_id:uid,packet})
+}
+function acknowledge(key,r){
+ base=r.version;dirty=false;stale=false;conflicted=false
+ localStorage.setItem(vaultName,JSON.stringify({...vault(),key,version:base,local:base,rev:revision,saved:r.saved,pending:null}))
+ statusCloud(readyText())
+}
+function conflict(){
+ conflicted=true
+ statusCloud('⚠ ข้อมูลชนกัน · แตะเพื่อตรวจสอบ')
+ if(page===3&&screen==='view')cloudPanel()
+}
+async function save(rows){
+ if(!db||recovering||uploading||conflicted||stale){
+ alert(conflicted||stale?'มีข้อมูลใหม่ กรุณาเปิดเมนูข้อมูลก่อนทำรายการ':'กำลังซิงก์ กรุณาลองอีกครั้ง');return false
+ }
+ uploading=true;document.body.inert=true
+ try{
+ const last=(await readVersions())[0]
+ if((last?.revision||0)!==revision){location.reload();return false}
+ let v=vault()
+ if(!v){v={key:secret()};localStorage.setItem(vaultName,JSON.stringify(v))}
+ const uid=crypto.randomUUID()
+ statusCloud('กำลังบันทึกใน Supabase…')
+ let result
+ try{
+ if(navigator.onLine&&!dirty)result=await pushRows(v.key,rows,uid)
+ }catch(err){if(err.message==='size')throw err}
+ if(result&&result.version!==uid){
+ stale=true;statusCloud('ข้อมูลเปลี่ยน · โหลดล่าสุดก่อนบันทึก')
+ alert('เครื่องอื่นบันทึกก่อนแล้ว รายการนี้ยังไม่ถูกบันทึก จะโหลดข้อมูลล่าสุดให้ตรวจอีกครั้ง')
+ location.reload();return false
+ }
+ const stored=await cacheRows(rows,uid,result?uid:base)
+ if(!stored){location.reload();return false}
+ if(result)acknowledge(v.key,result)
+ else{dirty=true;statusCloud('บันทึกในเครื่อง · รอส่ง Supabase');if(navigator.onLine)setTimeout(syncCloud,1000)}
+ return true
+ }catch(err){alert(err.message==='size'?'ข้อมูลเกินขนาด กรุณาดาวน์โหลดสำรอง':'ตรวจข้อมูลล่าสุดก่อนทำรายการซ้ำ');return false}
+ finally{uploading=false;document.body.inert=false}
+}
+async function syncCloud(force=false){
+ if(uploading||recovering||!db||conflicted)return
+ if(!navigator.onLine){statusCloud(dirty?"รอส่ง Supabase · อย่าล้างข้อมูล":"ออฟไลน์ · แสดงข้อมูลในเครื่อง");return}
+ const v=vault()
+ if(!v){statusCloud('เชื่อมมือถืออีกเครื่องด้วยรหัส ›');return}
+ uploading=true
+ try{
+ const [row]=await readVersions()
+ if((row?.revision||0)!==revision){stale=true;statusCloud('อีกแท็บเปลี่ยนยอด · โหลดหน้าใหม่');return}
+ if(dirty&&row){
+ let r=await remote(v.key)
+ const uid=row.uid||v.pending
+ if(r?.version!==uid){
+ if((r?.version||null)!==base){conflict();return}
+ r=await pushRows(v.key,row.entries,uid)
+ if(!r||r.version!==uid){conflict();return}
+ }
+ acknowledge(v.key,r);return
+ }
+ const r=await remote(v.key)
+ if(!r){statusCloud('ยังไม่มีข้อมูลบน Supabase');return}
+ if(r.version===base&&row){stale=false;statusCloud(readyText());return}
+ const rows=await unpack(v.key,r)
+ if(force!==true&&(screen!=='view'||page===3||$('noteBox').open||document.activeElement?.matches('input,textarea'))){
+ stale=true;statusCloud('มีข้อมูลใหม่ · แตะเพื่อโหลด');return
+ }
+ document.body.inert=true
+ if(await cacheRows(rows,r.version,r.version)){acknowledge(v.key,r);view(page)}
+ else location.reload()
+ }catch{statusCloud(dirty?'รอส่ง Supabase · อย่าล้างข้อมูล':'ตรวจยอดไม่ได้ · แสดงข้อมูลในเครื่อง')}
+ finally{uploading=false;document.body.inert=false}
+}
+async function useServer(){
+ if(uploading||recovering)return
+ if(!confirm('ดาวน์โหลดสำเนาในเครื่องแล้วหรือยัง? หากยืนยัน จะใช้ยอดจาก Supabase แทนรายการที่ยังไม่ได้ส่งบนเครื่องนี้'))return
+ recovering=true;document.body.inert=true
+ try{
+ const v=vault(),r=await remote(v.key),rows=await unpack(v.key,r)
+ if(await cacheRows(rows,r.version,r.version)){acknowledge(v.key,r);view(0)}
+ }catch{alert('โหลดไม่สำเร็จ ข้อมูลเดิมยังอยู่')}
+ finally{recovering=false;document.body.inert=false}
 }
 function cloudPanel(){
  const v=vault()
- $('cloudPanel').innerHTML='<b>สำรองอัตโนมัติ · Supabase</b><p>เก็บชุดล่าสุดแบบเข้ารหัส ใช้ทีละเครื่อง หากออฟไลน์จะส่งอีกครั้งเมื่อเปิดแอปพร้อมอินเทอร์เน็ต</p><button onclick="syncCloud()">ลองสำรองอีกครั้ง</button>'+
- (v?'<p>เก็บรหัสแยกจากมือถือ ผู้ถือรหัสเปิดข้อมูลได้ หากเสียทั้งเครื่องและรหัสจะกู้ไม่ได้</p><button id="reveal">ดูรหัสกู้คืน</button><div id="secretBox" hidden><textarea readonly id="code" rows="2"></textarea><button id="copyCode">คัดลอก</button> <button id="kept">เก็บไว้แล้ว</button></div>':'')+
- (!revision?'<h2>กู้คืนบนเครื่องใหม่</h2><input id="recoverKey" type="password" autocomplete="off" placeholder="วางรหัสกู้คืน 32 ตัว"><button class="primary" onclick="recoverCloud()">กู้คืนจาก Supabase</button>':'<p>เครื่องใหม่ให้กู้คืนก่อนสร้างรายการแรก หากมีรายการแล้ว ให้ใช้ไฟล์สำรองเพื่อย้ายข้อมูล</p>')
+ $('cloudPanel').innerHTML='<b>ฐานข้อมูลกลาง · Supabase</b><p>ข้อมูลเข้ารหัส ใช้รหัสเดียวกันทุกเครื่อง ตรวจยอดทุก 15 วินาทีขณะเปิดแอป หากออฟไลน์จะพักรายการไว้ในเครื่อง</p><button onclick="syncCloud(true)">โหลดข้อมูลล่าสุด</button>'+
+ (v?'<p>เก็บรหัสแยกจากมือถือ ผู้ถือรหัสเปิดข้อมูลได้ หากเสียทั้งเครื่องและรหัสจะกู้ไม่ได้</p><button id="reveal">ดูรหัสเชื่อมเครื่อง / กู้คืน</button><div id="secretBox" hidden><textarea readonly id="code" rows="2"></textarea><button id="copyCode">คัดลอก</button> <button id="kept">เก็บไว้แล้ว</button></div>':'')+
+ (!revision?'<h2>เชื่อมเครื่องใหม่</h2><input id="recoverKey" type="password" autocomplete="off" placeholder="วางรหัสกู้คืน 32 ตัว"><button class="primary" onclick="recoverCloud()">เชื่อมกับ Supabase</button>':'<p>บนเครื่องใหม่ ให้ใส่รหัสนี้ในเมนูข้อมูลก่อนสร้างรายการแรก</p>')
+ if(conflicted)$('cloudPanel').insertAdjacentHTML('afterbegin','<section class="late">มีการแก้ทั้งสองเครื่อง ระบบหยุดส่งเพื่อป้องกันยอดทับกัน เก็บสำเนาไว้เทียบ แล้วลงเฉพาะรายการที่ขาดอีกครั้ง<p><button onclick="backup()">ดาวน์โหลดสำเนาเครื่องนี้</button></p><button onclick="useServer()">ใช้ข้อมูลกลางแทน</button></section>')
  if(v){
  $('reveal').onclick=()=>{$('secretBox').hidden=false;$('code').value=v.key.match(/.{4}/g).join('-')}
  $('copyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('copyCode').textContent='คัดลอกแล้ว'}catch{$('code').select()}}
@@ -385,14 +454,16 @@ async function recoverCloud(){
  const rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(key),raw.slice(12))))
  rows.forEach(schedule)
  if(!confirm('กู้คืน '+rows.length+' สัญญา ณ '+new Date(r.saved).toLocaleString('th-TH')+' ลงเครื่องนี้?'))return
- if(!await save(rows,r.version))return
+ if(!await cacheRows(rows,r.version,r.version))return
  localStorage.setItem(vaultName,JSON.stringify({key,version:r.version,local:r.version,rev:revision,saved:r.saved,kept:true}))
- view(0)
+ base=r.version;dirty=false;view(0)
  }catch{alert('กู้คืนไม่สำเร็จ ตรวจรหัสและอินเทอร์เน็ต')}
  finally{document.body.inert=false;recovering=false;syncCloud()}
 }
 window.addEventListener('online',syncCloud)
-setInterval(()=>{if(!document.hidden)syncCloud()},60000)
+setInterval(()=>{if(!document.hidden)syncCloud()},15000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncCloud()})
+window.addEventListener('offline',()=>statusCloud('ออฟไลน์ · แสดงข้อมูลในเครื่อง'))
 
 async function openLocal(){
  theme(localStorage.getItem('maeSkin')||'light')
@@ -402,7 +473,14 @@ async function openLocal(){
  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)
  })
  const [last]=await readVersions()
- data=last?.entries||[];revision=last?.revision||0;view(0);syncCloud()
+ data=last?.entries||[];revision=last?.revision||0
+ if(last&&!vault())localStorage.setItem(vaultName,JSON.stringify({key:secret()}))
+ const v=vault()
+ const ack=last&&v?.version&&v.rev===revision&&(v.local===last.uid||!last.uid)
+ base=ack?v.version:last&&Object.hasOwn(last,'parent')?last.parent:v?.version||null
+ dirty=!!last&&!ack&&(!last.uid||last.uid!==base)
+ if(last&&!last.uid&&!v.pending)localStorage.setItem(vaultName,JSON.stringify({...v,pending:crypto.randomUUID()}))
+ view(0);syncCloud()
 }
 openLocal().catch(()=>{$('app').textContent='เปิดข้อมูลในเครื่องไม่ได้ กรุณาเปิดใน Safari หรือ Chrome โหมดปกติ'})
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
