@@ -5,7 +5,7 @@ body.dark{--bg:#101917;--card:#192723;--ink:#eff7f3;--mut:#abc0b9;--line:#30443d
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}header{margin:6px 0 20px}strong{font: bold 34px Georgia;letter-spacing:-2px;color:var(--accent)}small,label{display:block;color:var(--mut);font-size:13px}section,article,details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}article{background:radial-gradient(circle at 104% -10%,#387467,transparent 52%),#103b35;color:white;padding:22px;border:none}article small{color:#c1dfd5}h1{font-size:clamp(26px,7vw,39px);margin:4px 0 16px;letter-spacing:-1px}h2{font-size:18px;margin:21px 0 8px}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px;min-height:44px}button,summary{cursor:pointer;font-weight:600}button:active{opacity:.65}input,select{width:100%;font-size:16px;margin:4px 0 12px;color:var(--ink)}.primary,button.active{background:#106450;color:white;border-color:transparent}.primary{width:100%;padding:13px}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,740px);background:var(--card);border-top:1px solid var(--line);padding:10px 6px calc(10px + env(safe-area-inset-bottom));gap:2px}nav button{flex:1;border:none;font-size:13px;padding:7px 0}.grid,.week{display:grid;grid-template-columns:1fr 1fr;gap:9px}.week{grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.week button{padding:4px 0;font-size:14px}.week small{font-size:10px;color:inherit}.late{color:var(--red)}.ok{color:var(--accent)}.item{margin-top:10px;padding:12px 0;border-top:1px solid var(--line)}.flat{border:none;background:none;text-align:left;padding:0;flex:1}.right{text-align:right}.muted{color:var(--mut)}.tag{color:#e9d79e;font-size:12px}hr{border:0;border-top:1px solid #ffffff35;margin:14px 0}a{color:var(--accent)}@media print{nav,header,button{display:none}}
 body{background:var(--bg);padding-top:max(12px,env(safe-area-inset-top))}header{margin-bottom:12px}article{position:relative;overflow:hidden;background:linear-gradient(115deg,#092e30,#105a4d);border-radius:24px;box-shadow:0 10px 25px #103c301c}article:before{content:"";position:absolute;right:-85px;top:-125px;width:240px;height:240px;border:1px solid #fff2;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 40px #ffffff08,0 0 0 62px #ffffff08;pointer-events:none}article>*{position:relative}section{box-shadow:0 4px 16px #102e2610}nav{border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #102e260c}nav button{font-size:14px}button{transition:background .15s}button:active{transform:scale(.98)}input:focus,select:focus{outline:2px solid var(--accent)}#sync{font-size:12px;color:var(--accent);background:transparent;border:0;display:block;margin-left:auto}#auth{max-width:440px;margin:auto}#auth button{width:100%}.meter{height:7px;background:var(--line);border-radius:6px;margin:12px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}.item{flex-wrap:wrap}.item .flat{min-width:95px}input[type=date]{appearance:none;max-width:100%}
 nav button{font-size:12px;display:grid;justify-items:center;gap:4px}nav .plus svg{background:#106450;color:white;border-radius:12px;padding:5px;width:34px;height:34px;margin-top:-12px}nav{z-index:4}button.eye{color:white;background:#ffffff14;border:none;font-size:13px}article{padding:14px 19px 19px}article b{font-size:18px}article h1{font-size:clamp(28px,8vw,39px)}.filters,.spark{display:flex;gap:4px}.filters button{flex:auto;font-size:13px;padding:4px}.stamp{font-size:13px;font-weight:650;margin-top:12px}.stamp:first-child{margin-top:0}.item{padding:10px 0;margin-top:5px}.item .flat{min-width:75px}.item button:not(.flat){background:#12634f;color:white;border:none;font-size:13px}.item .right{max-width:42%}.spark button{display:flex;flex:1;flex-direction:column;justify-content:end;align-items:center;padding:0;border:none;font-size:10px;height:76px;gap:4px}.spark i{background:var(--accent);width:100%;border-radius:4px}dialog,textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,400px)}dialog::backdrop{background:#10252099}textarea{width:100%;font:inherit;padding:10px}#sync{margin-top:-10px}#tools button{padding:6px;font-size:13px}header{margin-bottom:4px}.week button{min-height:52px}details .flat{width:100%}#queue{padding:13px}body:has(#pinForm) #tools,body:has(#pinForm) #tabs{display:none}
-</style>
+#fields section>b{display:block;margin-bottom:12px;color:var(--accent)}#fields label{font-size:14px}#fields section{padding:16px}#fields input,#fields select{margin-bottom:10px}#fields #plan{font-size:15px}#fields [hidden]{display:none}#preview{border-left:4px solid var(--accent)}#split .row{margin:7px 0}#principalOnly{color:var(--accent);width:100%;margin:8px 0 14px}</style>
 <header><div><div style="display:flex;align-items:center;gap:10px"><img width="46" height="46" src="lucky.svg" alt=""><div><strong style="font:600 25px system-ui;letter-spacing:-1px">Meetung</strong><small>ทดลอง · 10% ต่อเดือน</small></div></div></div><div id="tools" hidden><button onclick="view(3)">ข้อมูล</button></div><button onclick="theme()" aria-label="เปลี่ยนธีม">◐</button></header>
 <dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><button id="cloudState" style="width:100%;font-size:13px;color:var(--accent)" onclick="location.href='./'">ข้อมูลจำลอง · กลับแอปจริง</button><main id="app"></main><nav id="tabs"></nav>
 <script>
@@ -25,14 +25,15 @@ function periods(l){
  const last=monthAt(l.start,n)
  return n+(l.mode==='round'?Number(last!==l.end):diff(last,l.end)/diff(last,monthAt(l.start,n+1)))
 }
-const dateLabel=date;function cycle(l){
- const paid=l.pay.filter(r=>!r.void),fee=Math.round(l.p*l.rate/100)
- if(l.pay.some(r=>!Number.isSafeInteger(r.interest)||r.interest<0||r.interest>r.a))throw Error('ตรวจประวัติดอก');if(!Number.isSafeInteger(fee)||fee<1||l.end<=l.start)throw Error('ตรวจวันนัดแรกและดอกต่อเดือน')
+function monthlyFee(p,rate){if(!Number.isFinite(rate)||!Number.isSafeInteger(p))return NaN;return Number((BigInt(p)*BigInt(Math.round(rate*100))+5000n)/10000n)}
+function cycle(l){
+ const paid=l.pay.filter(r=>!r.void),capital=l.p-paid.reduce((s,r)=>s+(r.a-r.interest),0),fee=monthlyFee(l.closed||l.renewed?l.p:capital,l.rate)
+ if(l.pay.some(r=>!Number.isSafeInteger(r.interest)||r.interest<0||r.interest>r.a))throw Error('ตรวจประวัติดอก');if(capital<0||!Number.isSafeInteger(fee)||fee<1||l.end<=l.start)throw Error('ตรวจวันนัดแรกและดอกต่อเดือน')
  const rounds=paid.filter(r=>r.advance).length
- const received=paid.filter(r=>r.round===rounds).reduce((n,r)=>n+r.a,0)
+ const received=paid.filter(r=>r.round===rounds).reduce((n,r)=>n+r.interest,0)
  const due=l.defer?.[rounds]||monthAt(l.anchor||l.end,rounds-(l.anchorAt||0))
  const finished=l.closed||l.renewed
- return [{i:0,round:rounds,due,p:0,f:fee,received,left:finished?0:fee-received,capital:finished?0:l.p,late:diff(due,today())}]
+ return [{i:0,round:rounds,due,p:0,f:fee,received,left:finished?0:fee-received,capital:finished?0:capital,late:diff(due,today())}]
 }
 function interest(l){
  return l.rolling?l.pay.reduce((s,r)=>s+(r.void?0:r.interest),0):schedule(l).reduce((s,x)=>s+Math.min(x.received,x.f),0)
@@ -99,15 +100,38 @@ function schedule(l){
 function field(t,id,v='',type='text'){return '<label>'+t+'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'" '+(type==='number'?'min="0" step="0.01" inputmode="decimal"':'')+'></label>'}
 function edit(j=-1){if(data[j]?.closed||data[j]?.renewed)return alert('สัญญาสิ้นสุดแล้ว');screen='edit';
  let l=data[j]||{name:'',phone:'',start:today(),end:'',p:0,rate:0,n:1,pay:[],history:[]}
- $('app').innerHTML='<h2>'+(j<0?'สร้างสัญญา':'แก้ไขสัญญา')+'</h2><section id="fields">'+field('ชื่อลูกหนี้ / เลขสัญญา','person',l.name)+field('โทรศัพท์ (ถ้ามี)','phone',l.phone,'tel')+'<div class="grid">'+field('วันที่ให้ยืม','start',l.start,'date')+field('ครบกำหนด','end',l.end,'date')+'</div>'+field('เงินต้น (บาท)','amount',l.p/100||'','number')+'<label>วิธีคิดดอกเบี้ย<select id="mode"><option value="cash">จำนวนบาทตลอดสัญญา</option><option value="percent">% ตลอดสัญญา</option><option value="monthly">% ต่อเดือน · เศษเดือนเฉลี่ยตามวันในรอบ</option><option value="round">% ต่อเดือน · เศษเดือนคิดเต็มเดือน</option><option value="daily">% ต่อ 30 วัน ตามจำนวนวันจริง</option></select></label><div class="grid">'+field('ดอกตามวิธีที่เลือก','rate',l.rate,'number')+field('จำนวนงวด','terms',l.n,'number')+'</div><label>การรับเงิน<select id="plan"><option>แบ่งต้นและดอกแต่ละงวด</option><option>รับดอกแต่ละงวด คืนต้นงวดสุดท้าย</option><option>รับเฉพาะดอก · เลื่อนรอบทุกเดือน</option></select></label>'+field('หมายเหตุ','note',l.note||'')+'</section><section id="preview"></section><button id="commit" class="primary">บันทึกสัญญา</button><button onclick="view(2)">ยกเลิก</button>'
- $('mode').value=l.mode||'cash';$('plan').selectedIndex=l.rolling?2:+!!l.balloon; if(l.pay.length||l.defer)$('end').disabled=true; if(l.defer)for(const id of ['terms','start','plan','amount','rate','mode'])$(id).disabled=true
- if(l.pay.length)for(let id of ['terms','start','plan','amount','rate','mode'])$(id).disabled=true
- function preview(){
- if($('plan').selectedIndex===2){$('mode').value='monthly';$('terms').value=1}for(let id of ['mode','terms'])$(id).disabled=!!(l.pay.length||l.defer||$('plan').selectedIndex===2);try{
- let v=id=>$(id).value,b={...l,name:v('person').trim(),phone:v('phone'),note:v('note'),start:v('start'),end:v('end'),n:+v('terms'),mode:v('mode'),rate:+v('rate'),p:Math.round(v('amount')*100),balloon:!!$('plan').selectedIndex}
- if(!b.end||!b.start)throw Error('เลือกวันเริ่มและวันครบกำหนดเพื่อดูยอด')
+ const locked=!!(l.pay.length||l.defer)
+ $('app').innerHTML='<div class="row"><h2>'+(j<0?'สร้างสัญญา':'แก้ไขสัญญา')+'</h2><button onclick="view(2)">ยกเลิก</button></div><div id="fields">'+
+ '<section><b>1　ลูกหนี้จะคืนเงินแบบไหน?</b><select id="plan" aria-label="วิธีคืนเงิน"><option>ผ่อนต้นและดอกตามงวด</option><option>จ่ายดอกเป็นงวด คืนต้นงวดสุดท้าย</option><option>จ่ายดอกรายเดือน คืนต้นได้เรื่อย ๆ</option><option>คืนครั้งเดียวตามวันนัด</option></select><small id="hint"></small></section>'+
+ '<section><b>2　ใครยืมเงินเท่าไร?</b>'+field('ชื่อผู้ยืม','person',l.name)+field('เงินต้นที่ให้ยืม (บาท)','amount',l.p/100||'','number')+'</section>'+
+ '<section><b>3　กำหนดวันและดอกเบี้ย</b>'+field('วันที่ให้ยืม','start',l.start,'date')+'<label><span id="endTitle"></span><input type="date" id="end" value="'+esc(l.end)+'"></label><label id="modeWrap">วิธีคิดดอก<select id="mode"><option value="cash">ระบุยอดดอกรวม (บาท)</option><option value="percent">ร้อยละตลอดสัญญา</option><option value="monthly">รายเดือน · เศษเดือนคิดตามวัน</option><option value="round">รายเดือน · เศษเดือนคิดเต็มเดือน</option><option value="daily">เฉลี่ยรายวันจากรอบ 30 วัน</option></select></label><label><span id="rateTitle"></span><input id="rate" type="number" step="0.01" min="0" inputmode="decimal" value="'+(j<0?'':l.rate)+'"></label>'+field('จำนวนงวด','terms',l.n,'number')+'<small id="example"></small></section>'+
+ '<details><summary>เบอร์โทรและหมายเหตุ (ไม่บังคับ)</summary>'+field('โทรศัพท์','phone',l.phone,'tel')+field('หมายเหตุ','note',l.note||'')+'</details></div><section id="preview" aria-live="polite"></section><button id="commit" class="primary">ตรวจและบันทึกสัญญา</button>'
+ $('mode').value=l.mode||'cash';$('plan').selectedIndex=j<0||l.rolling?2:l.balloon?1:l.n===1?3:0
+ $('person').placeholder='เช่น คุณนิดา';$('amount').placeholder='เช่น 30000'
+ if(locked)for(const id of ['terms','start','end','plan','amount','rate','mode'])$(id).disabled=true
+ let prev=-1,autoDate=j<0
+ function preview(e){
+ const kind=$('plan').selectedIndex,rolling=kind===2,single=kind===3
+ if(e?.target===$('end'))autoDate=false
+ if(prev!==kind&&prev!==-1){
+ $('mode').value=rolling?'monthly':'cash';$('rate').value='';$('terms').value=kind<2?2:1
+ if(autoDate)$('end').value=''
+ }
+ prev=kind
+ if(rolling&&autoDate&&$('start').value&&(prev===-1||!$('end').value||e?.target===$('start')))$('end').value=monthAt($('start').value,1)
+ $('hint').textContent=['แบ่งยอดเป็นงวดตามจำนวนวันในสัญญา','นัดคืนต้นทั้งหมดพร้อมดอกงวดสุดท้าย','จ่ายดอกครบแล้วเลื่อนนัดอีกหนึ่งเดือน เงินที่จ่ายเกินดอกจะลดต้นและลดดอกรอบหน้า','นัดคืนเงินต้นพร้อมดอกในวันเดียว'][kind]
+ $('modeWrap').hidden=rolling;$('terms').parentElement.hidden=single||rolling
+ $('terms').disabled=locked||single||rolling;$('mode').disabled=locked||rolling
+ if(rolling)$('mode').value='monthly'
+ if(single||rolling)$('terms').value=1
+ $('endTitle').textContent=rolling?'วันนัดเก็บดอกครั้งแรก':single?'วันนัดคืนเงิน':'วันครบกำหนดงวดสุดท้าย'
+ $('rateTitle').textContent=({cash:'ดอกทั้งหมด (บาท) · ไม่มีดอกใส่ 0',percent:'ดอกทั้งสัญญา (%)',daily:'ดอกต่อ 30 วัน (%)'})[$('mode').value]||'ดอกต่อเดือน (%)'
+ $('example').textContent=rolling?'เช่น ร้อยละ 10 ให้กรอก 10 · งวดแรกคิดเต็มเดือนแม้เปลี่ยนวันนัด':''
+ try{
+ let v=id=>$(id).value,b={...l,name:v('person').trim(),phone:v('phone'),note:v('note'),start:v('start'),end:v('end'),n:+v('terms'),mode:v('mode'),rate:+v('rate'),p:Math.round(v('amount')*100),balloon:kind===1}
+ if(!b.p)throw Error('กรอกเงินต้นเพื่อดูยอดที่ต้องเก็บ');if(!b.end||!b.start)throw Error('เลือกวันเริ่มและวันครบกำหนดเพื่อดูยอด')
  if(['amount','terms','rate'].some(id=>!v(id)||!$(id).validity.valid))throw Error('กรอกเงินต้น ดอก และจำนวนงวดให้ครบ')
- b.rolling=$('plan').selectedIndex===2;if(b.rolling){b.mode='monthly';b.n=1;b.balloon=true}let a=schedule(b);if(b.rolling){$('preview').innerHTML='<b>ดอกเต็มรอบ '+money(a[0].f)+' ต่อเดือน</b><small>ใช้อัตรา % ต่อเดือน · วันครบกำหนดคือนัดแรก · ไม่จำกัดงวด · ต้นคงเดิม</small>';return b}
+ b.rolling=$('plan').selectedIndex===2;if(b.rolling){b.mode='monthly';b.n=1;b.balloon=true}let a=schedule(b);if(b.rolling){$('preview').innerHTML='<b>ดอกต่อเดือน '+money(a[0].f)+'</b><small>นัด '+date(a[0].due)+' · คิดจากต้นคงเหลือ '+money(a[0].capital)+'</small>';return b}
  if(l.pay.some(r=>!r.void&&schedule(l)[r.i].due!==a[r.i].due))throw Error('วันที่ใหม่กระทบงวดที่รับเงินแล้ว กรุณาคงกำหนดเดิม')
  $('preview').innerHTML='<b>'+diff(b.start,b.end)+' วัน · รวม '+money(b.p+sum(a,'f'))+'</b><small>ดอก '+money(sum(a,'f'))+' · แบ่งช่วงวันเท่า ๆ กัน ปัดวันขึ้น</small>'+a.map(x=>'<div class="row item">'+date(x.due)+'<b>'+money(x.p+x.f)+'</b></div>').join('')
  return b
@@ -115,9 +139,9 @@ function edit(j=-1){if(data[j]?.closed||data[j]?.renewed)return alert('สัญ
  }
  $('fields').oninput=preview;preview();window.scrollTo(0,0)
  $('commit').onclick=async()=>{
- let b=preview();if(!b)return
- if(!b.name)return alert('กรุณาระบุชื่อ')
- if(!confirm('ยืนยัน '+b.name+' · เงินต้น '+money(b.p)+' ครบ '+date(b.end)+'?'))return
+ let b=preview();if(!b)return $('preview').scrollIntoView()
+ if(!b.name){$('person').focus();return alert('กรุณาระบุชื่อ')}
+ if(!confirm('ยืนยัน '+b.name+' · เงินต้น '+money(b.p)+(b.rolling?' · ดอก '+money(schedule(b)[0].f)+' นัด ':' ครบ ')+date(b.end)+'?'))return
  let d=structuredClone(data)
  if(j<0)d.push(b);else{let {history,pay,...old}=l;b.history=[...history,{at:new Date().toISOString(),old}];d[j]=b}
  if(await save(d))detail(j<0?d.length-1:j)
@@ -132,12 +156,46 @@ async function undo(j,i){if(data[j].closed||data[j].renewed)return;let d=structu
 function collect(j,i){screen='collect';
  let l=data[j],x=schedule(l)[i]
  $('app').innerHTML='<h2>รับเงิน · '+esc(l.name)+'</h2><section>งวด '+((x.round??i)+1)+' · '+date(x.due)+'<h1>'+money(x.left)+'</h1>'+field('รับจริง (แก้ยอดเพื่อรับบางส่วน)','paid',x.left/100,'number')+field('วันที่รับ','received',today(),'date')+'<select id="method"><option>โอน</option><option>เงินสด</option></select><p id="split"></p><button class="primary" id="record">ยืนยันรับเงิน</button></section><button onclick="view(page)">ยกเลิก</button>'
- $('app').insertAdjacentHTML('beforeend',manage(j,i));delayBind(j,i);if(l.rolling)$('record').textContent='รับดอก · ครบแล้วเลื่อนไปเดือนหน้า';
+ $('app').insertAdjacentHTML('beforeend',manage(j,i));delayBind(j,i);
+ if(l.rolling){
+ let only=false
+ const next=monthAt(l.anchor||l.end,x.round+1-(l.anchorAt||0))
+ $('record').textContent='ยืนยันรับเงิน'
+ $('paid').parentElement.firstChild.nodeValue='ยอดรับรวมดอกและต้น (บาท)'
+ $('paid').insertAdjacentHTML('afterend','<small>ใส่เงินทั้งหมดที่ได้รับ ระบบหักดอกก่อน ส่วนที่เกินจะลดเงินต้น</small>')
+ if(x.round>0&&!x.received)$('paid').parentElement.insertAdjacentHTML('afterend','<button id="principalOnly">คืนต้นเพิ่มหลังจ่ายดอกแล้ว</button>')
+ if($('principalOnly'))$('principalOnly').onclick=()=>{
+ only=!only;$('principalOnly').textContent=only?'กลับไปรับดอกตามงวด':'คืนต้นเพิ่มหลังจ่ายดอกแล้ว'
+ $('paid').parentElement.firstChild.nodeValue=only?'คืนเงินต้นเพิ่ม (บาท)':'ยอดรับรวมดอกและต้น (บาท)'
+ $('paid').parentElement.querySelector('small').textContent=only?'ลดดอกงวดที่ยังไม่ได้รับ โดยคงวันนัดเดิม':'หักดอกก่อน ส่วนเกินลดต้น'
+ $('paid').value=only?'':x.left/100;breakdown();$('paid').focus()
+ }
+ function breakdown(){
+ const a=Math.round(100*$('paid').value),f=only?0:Math.min(a,x.left),p=a-f,remaining=x.capital-p
+ const nextFee=monthlyFee(remaining,l.rate)
+ let error=!(a>0&&Number.isSafeInteger(a)&&$('paid').validity.valid)?'กรอกยอดรับเป็นบาท ทศนิยมไม่เกิน 2 ตำแหน่ง':remaining<=0?'หากคืนต้นทั้งหมด ให้เลือกปิดสัญญาด้านล่าง':nextFee<1?'ดอกงวดถัดไปต่ำกว่า 1 สตางค์ กรุณาตรวจยอด':''
+ $('record').disabled=!!error
+ $('split').innerHTML=error?'<span class="late">'+error+'</span>':'<div class="row">รับดอก<b>'+money(f)+'</b></div><div class="row">คืนต้น<b>'+money(p)+'</b></div><div class="row">ต้นคงเหลือ<b>'+money(remaining)+'</b></div><div class="item ok">'+(!only&&a<x.left?'ดอกยังขาด '+money(x.left-a)+' · นัดเดิม '+date(x.due):'ดอกงวดถัดไป '+money(nextFee)+' · '+date(only?x.due:next))+'</div>'
+ return error?null:{a,f,p,remaining,nextFee}
+ }
+ $('paid').oninput=breakdown;breakdown();window.scrollTo(0,0)
+ $('record').onclick=async()=>{
+ const b=breakdown(),when=$('received').value
+ if(!b)return
+ if(!when||when<l.start||when>today()||l.pay.some(r=>!r.void&&r.date>when))return alert('ตรวจวันรับเงิน ต้องไม่ก่อนรายการล่าสุดหรือหลังวันนี้')
+ if(!confirm('รับ '+money(b.a)+' · ดอก '+money(b.f)+' · ต้น '+money(b.p)+'\nต้นเหลือ '+money(b.remaining)+(only||b.a>=x.left?' · ดอกรอบหน้า '+money(b.nextFee)+' วันที่ '+date(only?x.due:next):' · ยังไม่เลื่อนรอบ')+'?'))return
+ const d=structuredClone(data)
+ d[j].pay.push({i,a:b.a,interest:b.f,round:x.round,advance:!only&&b.a>=x.left,date:when,method:$('method').value})
+ $('record').disabled=true
+ if(await save(d))detail(j);else $('record').disabled=false
+ }
+ return
+ }
  function split(){let a=Math.round(100*$('paid').value),f=Math.min(a,Math.max(0,x.f-x.received));if(!(a>0&&a<=x.left)){$('split').textContent='โปรดระบุยอดไม่เกิน '+money(x.left);return a}$('split').textContent='ตัดดอกก่อน '+money(f)+' · ต้น '+money(a-f)+' · เหลือ '+money(x.left-a);return a}
  $('paid').oninput=split;split();window.scrollTo(0,0)
  $('record').onclick=async()=>{let a=split(),date=$('received').value
  if(!a||a<0||a>x.left||!$('paid').validity.valid||!date||date<l.start||date>today())return alert('ตรวจยอดและวันที่รับเงินจริง')
- let d=structuredClone(data);if(l.rolling&&a===x.left&&!confirm('รับดอกครบ เลื่อนนัดเป็น '+dateLabel(monthAt(l.anchor||l.end,x.round+1-(l.anchorAt||0)))+' โดยต้นคงเดิม?'))return;d[j].pay.push({i,a,date,...(l.rolling?{interest:a,round:x.round,advance:a===x.left}:{}),method:$('method').value});if(await save(d))detail(j)}
+ let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
 }
 function settings(){$('app').innerHTML='<section>ตัวอย่างเท่านั้น · รีโหลดเพื่อเริ่มใหม่</section>'}
 const sum=(a,k='left')=>a.reduce((s,x)=>s+x[k],0),events=()=>data.flatMap((l,j)=>schedule(l).map(x=>({...x,j}))).sort((a,b)=>a.due.localeCompare(b.due))
@@ -226,7 +284,7 @@ function calendar(){
 async function syncCloud(){}
 function seed(){
  const start=monthAt(today(),-12)
- data=['นิดา','กานต์','มะลิ','ดาว'].map((name,i)=>({name:name+' (จำลอง)',start,end:monthAt(start,1),anchor:inDays([-3,0,3,7][i]),anchorAt:11,p:[40000,35000,30000,25000][i]*100,rolling:true,mode:'monthly',rate:10,n:1,balloon:true,phone:'',note:'ตัวอย่าง 10% ต่อเดือน คิดจากเงินต้นเดิม ไม่ทบต้น',history:[],pay:Array.from({length:11},(_,j)=>({i:0,round:j,advance:true,interest:[4000,3500,3000,2500][i]*100,date:monthAt(start,j+1),a:[4000,3500,3000,2500][i]*100,method:'โอนจำลอง'}))}))
+ data=['นิดา','กานต์','มะลิ','ดาว'].map((name,i)=>({name:name+' (จำลอง)',start,end:monthAt(start,1),anchor:inDays([-3,0,3,7][i]),anchorAt:11,p:[40000,35000,30000,25000][i]*100,rolling:true,mode:'monthly',rate:10,n:1,balloon:true,phone:'',note:'ตัวอย่าง 10% ต่อเดือน คิดจากเงินต้นคงเหลือ ไม่ทบต้น',history:[],pay:Array.from({length:11},(_,j)=>({i:0,round:j,advance:true,interest:[4000,3500,3000,2500][i]*100,date:monthAt(start,j+1),a:[4000,3500,3000,2500][i]*100,method:'โอนจำลอง'}))}))
  view(0)
 }
 seed()
