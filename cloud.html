@@ -1,0 +1,265 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#103b35"><title>Meetung | ระบบบริหารเงินกู้</title><link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box;min-width:0}body{--bg:#f2f5f3;--card:white;--ink:#152e2c;--mut:#576e69;--line:#dde6e2;--accent:#096854;--red:#ac4032;background:var(--bg);color:var(--ink);margin:0 auto;max-width:740px;padding:16px 15px 120px;font:15px/1.6 system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.dark{--bg:#101917;--card:#192723;--ink:#eff7f3;--mut:#abc0b9;--line:#30443d;--accent:#83e2bd;--red:#ffa99d;color-scheme:dark}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}header{margin:6px 0 20px}strong{font: bold 34px Georgia;letter-spacing:-2px;color:var(--accent)}small,label{display:block;color:var(--mut);font-size:13px}section,article,details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}article{background:radial-gradient(circle at 104% -10%,#387467,transparent 52%),#103b35;color:white;padding:22px;border:none}article small{color:#c1dfd5}h1{font-size:clamp(26px,7vw,39px);margin:4px 0 16px;letter-spacing:-1px}h2{font-size:18px;margin:21px 0 8px}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px;min-height:44px}button,summary{cursor:pointer;font-weight:600}button:active{opacity:.65}input,select{width:100%;font-size:16px;margin:4px 0 12px;color:var(--ink)}.primary,button.active{background:#106450;color:white;border-color:transparent}.primary{width:100%;padding:13px}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,740px);background:var(--card);border-top:1px solid var(--line);padding:10px 6px calc(10px + env(safe-area-inset-bottom));gap:2px}nav button{flex:1;border:none;font-size:13px;padding:7px 0}.grid,.week{display:grid;grid-template-columns:1fr 1fr;gap:9px}.week{grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.week button{padding:4px 0;font-size:14px}.week small{font-size:10px;color:inherit}.late{color:var(--red)}.ok{color:var(--accent)}.item{margin-top:10px;padding:12px 0;border-top:1px solid var(--line)}.flat{border:none;background:none;text-align:left;padding:0;flex:1}.right{text-align:right}.muted{color:var(--mut)}.tag{color:#e9d79e;font-size:12px}hr{border:0;border-top:1px solid #ffffff35;margin:14px 0}a{color:var(--accent)}@media print{nav,header,button{display:none}}
+body{background:var(--bg);padding-top:max(12px,env(safe-area-inset-top))}header{margin-bottom:12px}article{position:relative;overflow:hidden;background:linear-gradient(115deg,#092e30,#105a4d);border-radius:24px;box-shadow:0 10px 25px #103c301c}article:before{content:"";position:absolute;right:-85px;top:-125px;width:240px;height:240px;border:1px solid #fff2;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 40px #ffffff08,0 0 0 62px #ffffff08;pointer-events:none}article>*{position:relative}section{box-shadow:0 4px 16px #102e2610}nav{border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #102e260c}nav button{font-size:14px}button{transition:background .15s}button:active{transform:scale(.98)}input:focus,select:focus{outline:2px solid var(--accent)}#sync{font-size:12px;color:var(--accent);background:transparent;border:0;display:block;margin-left:auto}#auth{max-width:440px;margin:auto}#auth button{width:100%}.meter{height:7px;background:var(--line);border-radius:6px;margin:12px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}.item{flex-wrap:wrap}.item .flat{min-width:95px}input[type=date]{appearance:none;max-width:100%}
+nav button{font-size:12px;display:grid;justify-items:center;gap:4px}nav .plus svg{background:#106450;color:white;border-radius:12px;padding:5px;width:34px;height:34px;margin-top:-12px}nav{z-index:4}button.eye{color:white;background:#ffffff14;border:none;font-size:13px}article{padding:14px 19px 19px}article b{font-size:18px}article h1{font-size:clamp(28px,8vw,39px)}.filters,.spark{display:flex;gap:4px}.filters button{flex:auto;font-size:13px;padding:4px}.stamp{font-size:13px;font-weight:650;margin-top:12px}.stamp:first-child{margin-top:0}.item{padding:10px 0;margin-top:5px}.item .flat{min-width:75px}.item button:not(.flat){background:#12634f;color:white;border:none;font-size:13px}.item .right{max-width:42%}.spark button{display:flex;flex:1;flex-direction:column;justify-content:end;align-items:center;padding:0;border:none;font-size:10px;height:76px;gap:4px}.spark i{background:var(--accent);width:100%;border-radius:4px}dialog,textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,400px)}dialog::backdrop{background:#10252099}textarea{width:100%;font:inherit;padding:10px}#sync{margin-top:-10px}#tools button{padding:6px;font-size:13px}header{margin-bottom:4px}.week button{min-height:52px}details .flat{width:100%}#queue{padding:13px}body:has(#pinForm) #tools,body:has(#pinForm) #tabs{display:none}
+</style>
+<header><div><div style="display:flex;align-items:center;gap:10px"><img width="46" height="46" src="icon.svg" alt=""><div><strong style="font:600 25px system-ui;letter-spacing:-1px">Meetung</strong><small>ระบบบริหารเงินกู้</small></div></div></div><div id="tools" hidden><button onclick="view(3)">บัญชี</button></div><button onclick="theme()" aria-label="เปลี่ยนธีม">◐</button></header>
+<button id="sync" hidden onclick="refreshLedger(true)" style="display:none">↻ ตรวจยอดล่าสุด</button><dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><main id="app"></main><nav id="tabs"></nav>
+<script>
+const $=id=>document.getElementById(id), key='mae:new:1', day=86400000
+const iso=d=>d.toISOString().slice(0,10),today=()=>iso(new Date(Date.now()-new Date().getTimezoneOffset()*60000)),diff=(a,b)=>(Date.parse(b)-Date.parse(a))/day
+const date=s=>new Date(s+'T12:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),money=n=>privateMode&&screen==="view"&&page===0?"••••":'฿'+(n/100).toLocaleString('th-TH',{maximumFractionDigits:2}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+let data=[],selected=today(),page=0
+function theme(v=document.body.classList.contains('dark')?'light':'dark'){document.body.classList.toggle('dark',v==='dark');localStorage.setItem('maeSkin',v)}
+function schedule(l){
+ let span=diff(l.start,l.end),fee=Math.round(l.mode==='cash'?l.rate*100:l.p*l.rate/100*(l.mode==='daily'?span/30:1))
+ if(!(span>0&&span<=36525&&l.p>0&&l.rate>=0&&Number.isSafeInteger(l.p+fee)&&l.n>=1&&l.n<=Math.min(span,360)&&Number.isInteger(l.n)))throw Error('ตรวจวันที่ จำนวนงวด และยอดเงินอีกครั้ง')
+ return Array.from({length:l.n},(_,i)=>{
+ const part=x=>Math.floor(x*(i+1)/l.n)-Math.floor(x*i/l.n)
+ let due=iso(new Date(Date.parse(l.start)+day*Math.ceil(span*(i+1)/l.n))),p=l.balloon?(i===l.n-1?l.p:0):part(l.p),f=part(fee)
+ let received=l.pay.filter(r=>r.i===i&&!r.void).reduce((s,r)=>s+r.a,0)
+ let left=p+f-received
+ if(left<0)throw Error('ยอดใหม่ต่ำกว่าเงินที่รับแล้ว')
+ return {i,due,p,f,received,left,capital:p-Math.max(0,received-f),late:diff(due,today())}
+ })
+}
+function field(t,id,v='',type='text'){return '<label>'+t+'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'" '+(type==='number'?'min="0" step="0.01" inputmode="decimal"':'')+'></label>'}
+function edit(j=-1){screen='edit';
+ let l=data[j]||{name:'',phone:'',start:today(),end:'',p:0,rate:0,n:1,pay:[],history:[]}
+ $('app').innerHTML='<h2>'+(j<0?'สร้างสัญญา':'แก้ไขสัญญา')+'</h2><section id="fields">'+field('ชื่อลูกหนี้ / เลขสัญญา','person',l.name)+field('โทรศัพท์ (ถ้ามี)','phone',l.phone,'tel')+'<div class="grid">'+field('วันที่ให้ยืม','start',l.start,'date')+field('ครบกำหนด','end',l.end,'date')+'</div>'+field('เงินต้น (บาท)','amount',l.p/100||'','number')+'<label>วิธีคิดดอกเบี้ย<select id="mode"><option value="cash">จำนวนบาทตลอดสัญญา</option><option value="percent">% ตลอดสัญญา</option><option value="daily">% ต่อ 30 วัน ตามจำนวนวันจริง</option></select></label><div class="grid">'+field('ดอกตามวิธีที่เลือก','rate',l.rate,'number')+field('จำนวนงวด','terms',l.n,'number')+'</div><label>การรับเงิน<select id="plan"><option>แบ่งต้นและดอกแต่ละงวด</option><option>รับดอกแต่ละงวด คืนต้นงวดสุดท้าย</option></select></label>'+field('หมายเหตุ','note',l.note||'')+'</section><section id="preview"></section><button id="commit" class="primary">บันทึกสัญญา</button><button onclick="view(2)">ยกเลิก</button>'
+ $('mode').value=l.mode||'cash';$('plan').selectedIndex=+!!l.balloon
+ if(l.pay.length)for(let id of ['terms','start','plan','amount','rate','mode'])$(id).disabled=true
+ function preview(){
+ try{
+ let v=id=>$(id).value,b={...l,name:v('person').trim(),phone:v('phone'),note:v('note'),start:v('start'),end:v('end'),n:+v('terms'),mode:v('mode'),rate:+v('rate'),p:Math.round(v('amount')*100),balloon:!!$('plan').selectedIndex}
+ if(!b.end||!b.start)throw Error('เลือกวันเริ่มและวันครบกำหนดเพื่อดูยอด')
+ if(['amount','terms','rate'].some(id=>!v(id)||!$(id).validity.valid))throw Error('กรอกเงินต้น ดอก และจำนวนงวดให้ครบ')
+ let a=schedule(b)
+ if(l.pay.some(r=>!r.void&&schedule(l)[r.i].due!==a[r.i].due))throw Error('วันที่ใหม่กระทบงวดที่รับเงินแล้ว กรุณาคงกำหนดเดิม')
+ $('preview').innerHTML='<b>'+diff(b.start,b.end)+' วัน · รวม '+money(b.p+sum(a,'f'))+'</b><small>ดอก '+money(sum(a,'f'))+' · แบ่งช่วงวันเท่า ๆ กัน ปัดวันขึ้น</small>'+a.map(x=>'<div class="row item">'+date(x.due)+'<b>'+money(x.p+x.f)+'</b></div>').join('')
+ return b
+ }catch(e){$('preview').textContent=e.message}
+ }
+ $('fields').oninput=preview;preview();window.scrollTo(0,0)
+ $('commit').onclick=async()=>{
+ let b=preview();if(!b)return
+ if(!b.name)return alert('กรุณาระบุชื่อ')
+ if(!confirm('ยืนยัน '+b.name+' · เงินต้น '+money(b.p)+' ครบ '+date(b.end)+'?'))return
+ let d=structuredClone(data)
+ if(j<0)d.push(b);else{let {history,pay,...old}=l;b.history=[...history,{at:new Date().toISOString(),old}];d[j]=b}
+ if(await save(d))detail(j<0?d.length-1:j)
+ }
+}
+function detail(j){screen='detail';
+ let l=data[j],a=schedule(l)
+ $('app').innerHTML='<button onclick="view(2)">‹ สัญญา</button><article><small>ยอดที่เหลือรวมดอก</small><h1>'+money(sum(a))+'</h1>'+esc(l.name)+'<small>ต้นคงเหลือ '+money(sum(a,'capital'))+'</small></article><section>'+esc(l.phone)+' '+esc(l.note)+'<div class="row"><button onclick="edit('+j+')">แก้ไข</button><button onclick="window.print()">พิมพ์สรุป</button></div></section><h2>งวดรับเงิน</h2>'+a.map(x=>item({...x,j})+(x.left?'<button onclick="remind('+j+','+x.i+')">ข้อความแจ้งยอด · LINE</button>':'')).join('')+'<h2>ประวัติรับเงิน</h2>'+l.pay.map((r,i)=>'<section>'+date(r.date)+' · งวด '+(r.i+1)+' · '+money(r.a)+' '+esc(r.method)+(r.void?' · ยกเลิกแล้ว':' <button onclick="undo('+j+','+i+')">ย้อนรายการ</button>')+'</section>').join('')+'<details><summary>แก้ไขสัญญา '+l.history.length+' ครั้ง</summary>'+l.history.map(h=>'<p>'+esc(h.at)+' · เดิม '+esc(h.old.name)+' '+money(h.old.p)+' ถึง '+date(h.old.end)+'</p>').join('')+'</details>'
+ window.scrollTo(0,0)
+}
+async function undo(j,i){let d=structuredClone(data);if(confirm('ยกเลิกยอดรับนี้และคืนยอดเข้างวด?')){d[j].pay[i].void=new Date().toISOString();if(await save(d))detail(j)}}
+function collect(j,i){screen='collect';
+ let l=data[j],x=schedule(l)[i]
+ $('app').innerHTML='<h2>รับเงิน · '+esc(l.name)+'</h2><section>งวด '+(i+1)+' · '+date(x.due)+'<h1>'+money(x.left)+'</h1>'+field('รับจริง (แก้ยอดเพื่อรับบางส่วน)','paid',x.left/100,'number')+field('วันที่รับ','received',today(),'date')+'<select id="method"><option>โอน</option><option>เงินสด</option></select><p id="split"></p><button class="primary" id="record">ยืนยันรับเงิน</button></section><button onclick="view(page)">ยกเลิก</button>'
+ function split(){let a=Math.round(100*$('paid').value),f=Math.min(a,Math.max(0,x.f-x.received));if(!(a>0&&a<=x.left)){$('split').textContent='โปรดระบุยอดไม่เกิน '+money(x.left);return a}$('split').textContent='ตัดดอกก่อน '+money(f)+' · ต้น '+money(a-f)+' · เหลือ '+money(x.left-a);return a}
+ $('paid').oninput=split;split();window.scrollTo(0,0)
+ $('record').onclick=async()=>{let a=split(),date=$('received').value
+ if(!a||a<0||a>x.left||!$('paid').validity.valid||!date||date<l.start||date>today())return alert('ตรวจยอดและวันที่รับเงินจริง')
+ let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
+}
+function settings(){
+ $('app').innerHTML='<h2>บัญชีของฉัน</h2><section>'+data.length+' สัญญา · Supabase · รุ่น '+revision+'<p><button onclick="signout()">ออกจากระบบ</button></p><button onclick="setupPin()">ตั้ง PIN / จำเครื่องนี้</button> <button onclick="location.reload()">ล็อก</button><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label></section>'
+ $('restore').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text())
+ if(!['Meetung-1','Mae-new-1'].includes(b.format)||!Array.isArray(b.data))throw Error()
+ for(let l of b.data){if(!Number.isInteger(l.n)||!Array.isArray(l.history)||!Array.isArray(l.pay)||!Number.isSafeInteger(l.p)||!['daily','cash','percent'].includes(l.mode)||l.pay.some(r=>!Number.isInteger(r.i)||r.i<0||r.i>=l.n||!Number.isSafeInteger(r.a)||r.a<=0||!Number.isFinite(Date.parse(r.date))))throw Error();schedule(l)}
+ if(confirm('แทนที่ข้อมูลบน Supabase ทุกเครื่องด้วย '+b.data.length+' สัญญา?')&&await save(b.data))view(0)
+ }catch{alert('อ่านไฟล์ไม่ได้หรือเป็นข้อมูลคนละรุ่น')}}
+}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'Meetung-1',data})]));a.download='Meetung-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const sum=(a,k='left')=>a.reduce((s,x)=>s+x[k],0),events=()=>data.flatMap((l,j)=>schedule(l).map(x=>({...x,j}))).sort((a,b)=>a.due.localeCompare(b.due))
+const endpoint='https://ozukgwpljepsnirppuma.supabase.co',apikey='sb_publishable_XEjgwx_x7MsTFjEwp0JPow_0qNf7IW8'
+let token='',revision=0,busy=false,reading=false,screen='login'
+async function refreshLedger(force=false){
+ if($('noteBox').open||!token||busy||reading||document.hidden)return
+ if(['edit','collect','pin'].includes(screen)&&!force)return
+ if(['edit','collect','pin'].includes(screen)&&!confirm('ออกจากฟอร์มและโหลดข้อมูลใหม่?'))return
+ reading=true
+ const start=revision,oldScreen=screen
+ try{
+ const [r]=await api('/rest/v1/ledgers?select=revision')
+ if((r?.revision||0)!==start){
+ const [next]=await api('/rest/v1/ledgers?select=entries,revision')
+ if(busy||start!==revision||oldScreen!==screen||!next)return
+ data=next.entries;revision=next.revision;view(page)
+ }
+ $('sync').textContent='↻ ตรวจแล้ว '+new Date().toLocaleTimeString('th-TH')+' · รุ่น '+revision
+ }catch{$('sync').textContent='ตรวจยอดไม่ได้ · ลองใหม่หรือเข้าสู่ระบบอีกครั้ง'}
+ finally{reading=false}
+}
+setInterval(()=>refreshLedger(),20000)
+document.addEventListener('visibilitychange',()=>refreshLedger())
+async function api(path,method='GET',body){
+ if(token&&session.expires_at*1000<Date.now()+60000){renewing??=renew(session.refresh_token).finally(()=>renewing=null);await renewing}
+ const headers={apikey,'Content-Type':'application/json',Prefer:'return=representation'}
+ if(token)headers.Authorization='Bearer '+token
+ const res=await fetch(endpoint+path,{method,headers,body:JSON.stringify(body),cache:'no-store'})
+ if(!res.ok)throw Error('HTTP '+res.status)
+ return res.json()
+}
+function login(){
+ $('tabs').style.display='none'
+ $('app').innerHTML='<article><small>MEETUNG</small><h1>ยินดีต้อนรับ</h1><small>ดูยอดรับและติดตามสัญญาจากทุกอุปกรณ์</small></article><section><form id="auth"><label>อีเมล<input required type="email" id="email" autocomplete="username"></label><label>รหัสผ่าน<input required minlength="8" type="password" id="pass" autocomplete="current-password"></label><button class="primary">เข้าสู่ระบบ</button><p><button value="signup">สมัครบัญชีใหม่</button></p></form><small id="msg">ต้องเชื่อมต่ออินเทอร์เน็ต · ตั้ง PIN เพื่อจำเครื่องได้ที่เมนูข้อมูล</small></section>'
+ $('auth').onsubmit=async e=>{
+ e.preventDefault()
+ if(busy)return
+ busy=true
+ const signup=e.submitter?.value==='signup'
+ $('msg').textContent='กำลังเชื่อมต่อ…'
+ try{
+ const auth=await api('/auth/v1/'+(signup?'signup':'token?grant_type=password'),'POST',{email:$('email').value.trim(),password:$('pass').value})
+ if(!auth.access_token){$('msg').textContent='ตรวจอีเมลและกดยืนยัน แล้วกลับมาล็อกอินที่นี่';return}
+ localStorage.removeItem('mtVault');session=auth;token=auth.access_token
+ const [row]=await api('/rest/v1/ledgers?select=entries,revision')
+ data=row?.entries||[];revision=row?.revision||0
+ $('sync').hidden=false;$('sync').style.display='block';$('tabs').style.display='';view(0)
+ }catch(err){token='';$('msg').textContent='เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ต อีเมล การยืนยันบัญชี และรหัสผ่าน '+err.message}
+ finally{busy=false}
+ }
+}
+async function save(d){
+ if(busy||!token)return false
+ busy=true;document.body.inert=true
+ try{
+ for(const l of d){l.id??=crypto.randomUUID();for(const r of l.pay)r.id??=crypto.randomUUID()}
+ const result=await api('/rest/v1/ledgers'+(revision?'?revision=eq.'+revision:''),revision?'PATCH':'POST',{entries:d,revision:revision+1})
+ if(result.length!==1)throw Error('ข้อมูลบนเครื่องอื่นเปลี่ยนแล้ว')
+ revision++;data=d;$('sync').textContent="✓ บันทึกแล้ว · รุ่น "+revision;return true
+ }catch(err){alert('ยังยืนยันการบันทึกไม่ได้ โปรดเปิดใหม่และตรวจรายการก่อนบันทึกซ้ำ '+err.message);return false}
+ finally{busy=false;document.body.inert=false}
+}
+function item(x){let l=data[x.j],status=!x.left?'ครบแล้ว':(x.received?'บางส่วน · ':'')+(x.late>0?'ค้าง '+x.late+' วัน':x.late===0?'วันนี้':'อีก '+(-x.late)+' วัน')
+return '<div class="row item"><button class="flat" onclick="detail('+x.j+')">'+esc(l.name)+'<small>'+(screen==='view'&&(page===0||page===5)?'งวด ':date(x.due)+' · ')+(x.i+1)+'/'+l.n+'</small></button><div class="right"><b>'+money(x.left)+'</b><small class="'+(x.left&&x.late>0?'late':'ok')+'">'+status+'</small></div>'+(x.left?'<button onclick="collect('+x.j+','+x.i+')">รับเงิน</button>':'')+'</div>'}
+const icon=d=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
+let filter='all',privateMode=false
+const inDays=n=>iso(new Date(Date.parse(today())+day*n))
+function view(n){
+ screen='view';page=n;window.scrollTo(0,0)
+ $('tools').hidden=false
+ $('tabs').innerHTML=[
+ [0,'ภาพรวม','M3 10L12 3L21 10V21H15V14H9V21H3Z'],
+ [1,'ปฏิทิน','M3 5H21V21H3Z M3 10H21M8 3V7M16 3V7M8 15H10M14 15H16'],
+ [5,'ทำรายการ','M12 4V20M4 12H20'],
+ [2,'ลูกค้า','M16 8A4 4 0 1 1 8 8A4 4 0 1 1 16 8M4 21Q4 14 12 14T20 21'],
+ [4,'รายงาน','M4 20V12M12 20V4M20 20V9']
+ ].map(([i,t,d])=>'<button class="'+(i===n?'active ':'')+(i===5?'plus':'')+'" onclick="view('+i+')">'+icon(d)+t+'</button>').join('')
+ if(n===0)home()
+ if(n===1)calendar()
+ if(n===2){$('app').innerHTML='<div class="row"><h2>แฟ้มลูกค้า</h2><button onclick="edit()">＋ สัญญา</button></div><input placeholder="ค้นหาชื่อหรือเบอร์โทร" oninput="list(this.value)"><div id="list"></div>';list('')}
+ if(n===3)settings()
+ if(n===4)report()
+ if(n===5){$('app').innerHTML='<button class="primary" onclick="edit()">＋ สร้างสัญญา</button><h2>รับชำระด่วน</h2><input placeholder="ค้นหาชื่อหรือเบอร์โทร" oninput="queue(this.value)"><section id="queue"></section>';queue('')}
+}
+function home(){
+ const all=events(),open=all.filter(x=>x.left),month=today().slice(0,7),cash=data.flatMap(l=>l.pay).filter(r=>!r.void&&r.date.startsWith(month))
+ const now=open.filter(x=>!x.late),late=open.filter(x=>x.late>0)
+ const points=Array.from({length:14},(_,i)=>sum(open.filter(x=>x.due===inDays(i))))
+ $('app').innerHTML='<article><div class="row"><small>เงินต้นคงเหลือ</small><button class="eye" onclick="privateMode=!privateMode;home()">'+(privateMode?'แสดงยอด':'ซ่อนยอด')+'</button></div><h1>'+money(sum(all,'capital'))+'</h1><div class="row"><small>รับจริงเดือนนี้</small><b>'+money(sum(cash,'a'))+'</b></div><hr><div class="grid"><div><small>ครบกำหนดวันนี้</small><b>'+money(sum(now))+'</b></div><div><small>เกินกำหนด · '+late.length+' งวด</small><b style="color:#ffce9b">'+money(sum(late))+'</b></div></div></article>'+
+ '<div class="row"><h2>ใครคืนวันไหน</h2><small>'+date(today())+'</small></div><div class="filters">'+[['all','ทั้งหมด'],['late','ค้าง'],['now','วันนี้'],['soon','7 วันถัดไป']].map(([k,t])=>'<button value="'+k+'" class="'+(filter===k?'active':'')+'" onclick="filter=this.value;home()">'+t+'</button>').join('')+'</div><section id="queue"></section>'+
+ '<section><div class="row"><b>แผนรับ 14 วันรวมวันนี้</b><b>'+money(points.reduce((a,b)=>a+b,0))+'</b></div><div class="spark">'+points.map((v,i)=>'<button aria-label="'+date(inDays(i))+'" onclick="selected=inDays('+i+');view(1)"><i style="height:'+Math.max(3,48*v/Math.max(1,...points))+'px"></i>'+Number(inDays(i).slice(-2))+'</button>').join('')+'</div></section>'
+ queue('')
+}
+function queue(q){
+ const rows=events().filter(x=>x.left&&(data[x.j].name+' '+data[x.j].phone).includes(q)&&(page===5||filter==='all'||filter==='late'&&x.late>0||filter==='now'&&!x.late||filter==='soon'&&x.late<0&&x.late>=-7))
+ $('queue').innerHTML=rows.map((x,i)=>(rows[i-1]?.due===x.due?'':'<div class="stamp '+(x.late>0?'late':'ok')+'">'+(x.late===0?'วันนี้ · ':x.late===-1?'พรุ่งนี้ · ':'')+date(x.due)+'</div>')+item(x)).join('')||(data.length?'ไม่มีรายการที่ตรงกัน':'<button class="primary" onclick="edit()">สร้างสัญญาแรก</button>')
+}
+function list(q){
+ const groups=new Map()
+ data.forEach((l,j)=>{
+ const k=JSON.stringify([l.name.trim(),String(l.phone||'').replace(/[^0-9]/g,'')])
+ if(!groups.has(k))groups.set(k,[])
+ groups.get(k).push(j)
+ })
+ $('list').innerHTML='<small>จัดกลุ่มตามชื่อและเบอร์ที่ตรงกัน · แตะเพื่อดูสัญญา</small>'+([...groups.values()].filter(g=>g.some(j=>(data[j].name+' '+data[j].phone).includes(q))).map(g=>{
+ const l=data[g[0]],a=g.flatMap(j=>schedule(data[j])),next=a.filter(x=>x.left).sort((a,b)=>a.due.localeCompare(b.due))[0]
+ return '<details><summary>'+esc(l.name)+' · '+g.length+' สัญญา<small>เหลือ '+money(sum(a))+' · '+(next?'งวดแรกที่เหลือ '+date(next.due):'รับครบ')+'</small></summary><p>รับรวม '+money(sum(a,'received'))+'</p>'+g.map(j=>'<button class="flat item" onclick="detail('+j+')">'+date(data[j].start)+' – '+date(data[j].end)+'<small>คงเหลือ '+money(sum(schedule(data[j])))+' › ดูประวัติ</small></button>').join('')+'</details>'
+ }).join('')||'ไม่พบสัญญา')
+}
+function report(){
+ const a=events(),pays=data.flatMap(l=>l.pay).filter(r=>!r.void)
+ const months=Array.from({length:6},(_,i)=>{let d=new Date(today());d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+i-5);return [d.toLocaleDateString('th-TH',{month:'short',timeZone:'UTC'}),sum(pays.filter(r=>r.date.startsWith(iso(d).slice(0,7))),'a')]})
+ $('app').innerHTML='<h2>เงินเข้าจริง 6 เดือน</h2><section>'+months.map(([m,v])=>'<div class="row">'+m+'<div class="meter" style="flex:1"><i style="width:'+100*v/Math.max(1,...months.map(x=>x[1]))+'%"></i></div><b>'+money(v)+'</b></div>').join('')+'</section><h2>ประมาณการรับเงิน</h2><section><small>นับจากวันนี้ รวมวันนี้ · ไม่รวมยอดเกินกำหนด</small><label>คาดว่าจะรับได้ <b id="percent"></b><input type="range" id="ratio" min="0" max="100" value="100"></label><div id="forecast"></div></section>'
+ $('ratio').oninput=()=>{let r=+$('ratio').value;$('percent').textContent=r+'%';$('forecast').innerHTML=[7,30].map(n=>{let v=sum(a.filter(x=>x.late<=0&&x.late>-n));return '<p class="row">'+n+' วัน <b>'+money(Math.round(v*r/100))+'</b></p><small>ตามสัญญา '+money(v)+'</small>'}).join('')}
+ $('ratio').oninput()
+}
+function remind(j,i){
+ let x=schedule(data[j])[i]
+ $('message').value='สวัสดีค่ะ คุณ'+data[j].name+' ขอแจ้งยอดคงเหลืองวดที่ '+(i+1)+' จำนวน '+money(x.left)+' กำหนดวันที่ '+date(x.due)+' หากชำระแล้วรบกวนแจ้งด้วยค่ะ ขอบคุณค่ะ'
+ $('copied').textContent='ตรวจข้อความก่อนคัดลอกไปวางใน LINE'
+ $('noteBox').showModal()
+}
+async function copyMsg(){try{await navigator.clipboard.writeText($('message').value);$('copied').textContent='คัดลอกแล้ว'}catch{$('message').select();$('copied').textContent='แตะค้างเพื่อคัดลอก'}}
+function move(k){let d=new Date(selected);selected=iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1)));calendar()}
+function calendar(){
+ let m=selected.slice(0,7),d=new Date(m+'-01'),a=events().filter(x=>x.due.startsWith(m)),s=a.filter(x=>x.due===selected)
+ let h='<div class="row"><button onclick="move(-1)">‹</button><b>'+new Date(m+'-01T12:00').toLocaleDateString('th-TH',{month:'long',year:'numeric'})+'</b><button onclick="move(1)">›</button></div><section class="row"><div><small>เหลือรับตามงวดเดือนนี้</small><b>'+money(sum(a))+'</b></div><button onclick="selected=today();calendar()">วันนี้</button></section><div class="week">'+['อา','จ','อ','พ','พฤ','ศ','ส'].map(v=>'<small>'+v+'</small>').join('')+'<i></i>'.repeat(d.getUTCDay())
+ for(;iso(d).startsWith(m);d.setUTCDate(d.getUTCDate()+1)){
+ let k=iso(d),r=a.filter(x=>x.due===k),v=sum(r)/100
+ h+='<button class="'+(k===selected?'active':v&&k<today()?'late':r.length?'ok':'')+'" onclick="selected=this.value;calendar()" value="'+k+'">'+d.getUTCDate()+'<small>'+(v?v>=10000?Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:2}).format(v):v<1?'<1':Math.floor(v):r.length?'✓':'&nbsp;')+'</small></button>'
+ }
+ $('app').innerHTML=h+'</div><small>บาทโดยประมาณ · K พัน · M ล้าน · ✓ รับครบ</small><h2>'+date(selected)+' · '+money(sum(s))+'</h2>'+(s.map(item).join('')||'ไม่มีงวดในวันนี้')
+}
+let session=null,lastActivity=Date.now(),vaultKey=null,salt,renewing
+const enc=new TextEncoder()
+async function derive(pin,s){
+ const base=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveKey'])
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:s,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function remember(){
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},vaultKey,enc.encode(session.refresh_token))
+ localStorage.setItem('mtVault',JSON.stringify({s:[...salt],iv:[...iv],c:[...new Uint8Array(c)]}))
+}
+function setupPin(){screen='pin';
+ $('app').innerHTML='<section><h2>จำเครื่องนี้</h2><small>ตั้ง PIN 6–12 หลักเพื่อเปิดครั้งต่อไป ล็อกเมื่อไม่ได้ใช้ 5 นาที ใช้เฉพาะเครื่องส่วนตัว</small><form id="pinForm"><input type="password" inputmode="numeric" pattern="[0-9]{6,12}" required placeholder="PIN ใหม่" id="pin"><input type="password" inputmode="numeric" required placeholder="ยืนยัน PIN" id="again"><button class="primary">บันทึก PIN</button></form><button onclick="view(3)">กลับ</button></section>'
+ $('pinForm').onsubmit=async e=>{e.preventDefault();if($('pin').value!==$('again').value)return alert('PIN ไม่ตรงกัน')
+ try{salt=crypto.getRandomValues(new Uint8Array(16));vaultKey=await derive($('pin').value,salt);await remember();view(3);alert('จำเครื่องนี้แล้ว')}catch{alert('บันทึก PIN ไม่สำเร็จ')}}
+}
+async function renew(refresh){
+ const res=await fetch(endpoint+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:refresh})})
+ if(!res.ok)throw Error()
+ session=await res.json();token=session.access_token;if(vaultKey)await remember()
+}
+function unlock(){
+ $('tabs').style.display='none'
+ $('app').innerHTML='<section><h2>ปลดล็อก Meetung</h2><form id="unlock"><input id="pin" type="password" inputmode="numeric" required placeholder="PIN"><button class="primary">ปลดล็อก</button></form><p><button onclick="signout()">ลืม PIN / เข้าด้วยอีเมล</button></p></section>'
+ $('unlock').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true
+ try{let v=JSON.parse(localStorage.getItem('mtVault'));salt=new Uint8Array(v.s);vaultKey=await derive($('pin').value,salt)
+ let bytes=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(v.iv)},vaultKey,new Uint8Array(v.c))
+ await renew(new TextDecoder().decode(bytes))
+ const [row]=await api('/rest/v1/ledgers?select=entries,revision')
+ data=row?.entries||[];revision=row?.revision||0;$('sync').hidden=false;$('sync').style.display='block';$('tabs').style.display='';view(0)
+ }catch{token='';$('pin').value='';alert('ตรวจ PIN หรือเครือข่าย หากเซสชันหมดอายุให้เข้าด้วยอีเมล')}finally{busy=false}}
+}
+function signout(){
+ localStorage.removeItem('mtVault')
+ if(token)fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{})
+ location.reload()
+}
+function checkLock(){if(token&&Date.now()-lastActivity>=300000){document.body.inert=true;document.body.replaceChildren();location.reload();return true}}
+for(const evt of ['pointerdown','keydown','touchstart'])document.addEventListener(evt,()=>{if(!checkLock())lastActivity=Date.now()},true)
+setInterval(checkLock,5000)
+document.addEventListener('visibilitychange',checkLock)
+async function versions(){
+ try{const rows=await api('/rest/v1/snapshots?select=revision,saved_at&order=revision.desc')
+ $('versions').innerHTML=rows.map(r=>'<p>รุ่น '+r.revision+' · '+new Date(r.saved_at).toLocaleString('th-TH')+' '+(r.revision===revision?'ปัจจุบัน':'<button onclick="restoreVersion('+r.revision+')">คืนค่า</button>')+'</p>').join('')||'ยังไม่มีรุ่นสำรอง'
+ }catch{alert('อ่านข้อมูลสำรองไม่ได้')}
+}
+async function restoreVersion(n){
+ try{const rev=revision,[r]=await api('/rest/v1/snapshots?select=entries&revision=eq.'+n)
+ if(rev===revision&&confirm('คืนค่าทั้งบัญชีเป็นรุ่น '+n+' จำนวน '+r.entries.length+' สัญญา?')&&await save(r.entries))view(0)
+ }catch{alert('กู้คืนไม่ได้')}
+}
+theme(localStorage.getItem('maeSkin')||'light');if(localStorage.getItem('mtVault'))unlock();else login()
+if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
+</script></html>
