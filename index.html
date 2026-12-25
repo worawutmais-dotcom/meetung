@@ -14,8 +14,19 @@ const iso=d=>d.toISOString().slice(0,10),today=()=>iso(new Date(Date.now()-new D
 const date=s=>new Date(s+'T12:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),money=n=>privateMode&&screen==="view"&&page===0?"••••":'฿'+(n/100).toLocaleString('th-TH',{maximumFractionDigits:2}),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 let data=[],selected=today(),page=0
 function theme(v=document.body.classList.contains('dark')?'light':'dark'){document.body.classList.toggle('dark',v==='dark');localStorage.setItem('maeSkin',v)}
+function monthAt(start,n){
+ const d=new Date(start),last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n+1,0))
+ last.setUTCDate(Math.min(last.getUTCDate(),d.getUTCDate()));return iso(last)
+}
+function periods(l){
+ const a=new Date(l.start),b=new Date(l.end)
+ let n=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth()
+ if(monthAt(l.start,n)>l.end)n--
+ const last=monthAt(l.start,n)
+ return n+(l.mode==='round'?Number(last!==l.end):diff(last,l.end)/diff(last,monthAt(l.start,n+1)))
+}
 function schedule(l){
- let span=diff(l.start,l.end),fee=Math.round(l.mode==='cash'?l.rate*100:l.p*l.rate/100*(l.mode==='daily'?span/30:1))
+ let span=diff(l.start,l.end),fee=Math.round(l.mode==='cash'?l.rate*100:l.p*l.rate/100*(l.mode==='daily'?span/30:['round','monthly'].includes(l.mode)?periods(l):1))
  if(!(span>0&&span<=36525&&l.p>0&&l.rate>=0&&Number.isSafeInteger(l.p+fee)&&l.n>=1&&l.n<=Math.min(span,360)&&Number.isInteger(l.n)))throw Error('ตรวจวันที่ จำนวนงวด และยอดเงินอีกครั้ง')
  return Array.from({length:l.n},(_,i)=>{
  const part=x=>Math.floor(x*(i+1)/l.n)-Math.floor(x*i/l.n)
@@ -29,7 +40,7 @@ function schedule(l){
 function field(t,id,v='',type='text'){return '<label>'+t+'<input id="'+id+'" type="'+type+'" value="'+esc(v)+'" '+(type==='number'?'min="0" step="0.01" inputmode="decimal"':'')+'></label>'}
 function edit(j=-1){screen='edit';
  let l=data[j]||{name:'',phone:'',start:today(),end:'',p:0,rate:0,n:1,pay:[],history:[]}
- $('app').innerHTML='<h2>'+(j<0?'สร้างสัญญา':'แก้ไขสัญญา')+'</h2><section id="fields">'+field('ชื่อลูกหนี้ / เลขสัญญา','person',l.name)+field('โทรศัพท์ (ถ้ามี)','phone',l.phone,'tel')+'<div class="grid">'+field('วันที่ให้ยืม','start',l.start,'date')+field('ครบกำหนด','end',l.end,'date')+'</div>'+field('เงินต้น (บาท)','amount',l.p/100||'','number')+'<label>วิธีคิดดอกเบี้ย<select id="mode"><option value="cash">จำนวนบาทตลอดสัญญา</option><option value="percent">% ตลอดสัญญา</option><option value="daily">% ต่อ 30 วัน ตามจำนวนวันจริง</option></select></label><div class="grid">'+field('ดอกตามวิธีที่เลือก','rate',l.rate,'number')+field('จำนวนงวด','terms',l.n,'number')+'</div><label>การรับเงิน<select id="plan"><option>แบ่งต้นและดอกแต่ละงวด</option><option>รับดอกแต่ละงวด คืนต้นงวดสุดท้าย</option></select></label>'+field('หมายเหตุ','note',l.note||'')+'</section><section id="preview"></section><button id="commit" class="primary">บันทึกสัญญา</button><button onclick="view(2)">ยกเลิก</button>'
+ $('app').innerHTML='<h2>'+(j<0?'สร้างสัญญา':'แก้ไขสัญญา')+'</h2><section id="fields">'+field('ชื่อลูกหนี้ / เลขสัญญา','person',l.name)+field('โทรศัพท์ (ถ้ามี)','phone',l.phone,'tel')+'<div class="grid">'+field('วันที่ให้ยืม','start',l.start,'date')+field('ครบกำหนด','end',l.end,'date')+'</div>'+field('เงินต้น (บาท)','amount',l.p/100||'','number')+'<label>วิธีคิดดอกเบี้ย<select id="mode"><option value="cash">จำนวนบาทตลอดสัญญา</option><option value="percent">% ตลอดสัญญา</option><option value="monthly">% ต่อเดือน · เศษเดือนเฉลี่ยตามวันในรอบ</option><option value="round">% ต่อเดือน · เศษเดือนคิดเต็มเดือน</option><option value="daily">% ต่อ 30 วัน ตามจำนวนวันจริง</option></select></label><div class="grid">'+field('ดอกตามวิธีที่เลือก','rate',l.rate,'number')+field('จำนวนงวด','terms',l.n,'number')+'</div><label>การรับเงิน<select id="plan"><option>แบ่งต้นและดอกแต่ละงวด</option><option>รับดอกแต่ละงวด คืนต้นงวดสุดท้าย</option></select></label>'+field('หมายเหตุ','note',l.note||'')+'</section><section id="preview"></section><button id="commit" class="primary">บันทึกสัญญา</button><button onclick="view(2)">ยกเลิก</button>'
  $('mode').value=l.mode||'cash';$('plan').selectedIndex=+!!l.balloon
  if(l.pay.length)for(let id of ['terms','start','plan','amount','rate','mode'])$(id).disabled=true
  function preview(){
@@ -69,11 +80,11 @@ function collect(j,i){screen='collect';
  let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
 }
 function settings(){
- $('app').innerHTML='<section id="cloudPanel"></section><h2>ข้อมูลในเครื่อง</h2><section>'+data.length+' สัญญา · ไม่มีการซิงก์ข้ามเครื่อง<p>ล้างข้อมูลเว็บหรือเปลี่ยนเครื่องอาจทำให้ข้อมูลหาย โปรดดาวน์โหลดสำรองเป็นประจำ</p><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label><p><a href="cloud.html">เข้าเวอร์ชันบัญชีเดิมเพื่อดาวน์โหลดสำรอง</a></p></section>'
+ $('app').innerHTML='<section id="cloudPanel"></section><a href="./demo.html">ทดลอง 4 สัญญา · แยกจากข้อมูลจริง</a><h2>ข้อมูลในเครื่อง</h2><section>'+data.length+' สัญญา · ไม่มีการซิงก์ข้ามเครื่อง<p>ล้างข้อมูลเว็บหรือเปลี่ยนเครื่องอาจทำให้ข้อมูลหาย โปรดดาวน์โหลดสำรองเป็นประจำ</p><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label><p><a href="cloud.html">เข้าเวอร์ชันบัญชีเดิมเพื่อดาวน์โหลดสำรอง</a></p></section>'
  cloudPanel()
  $('restore').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text())
  if(!['Meetung-1','Mae-new-1'].includes(b.format)||!Array.isArray(b.data))throw Error()
- for(let l of b.data){if(!Number.isInteger(l.n)||!Array.isArray(l.history)||!Array.isArray(l.pay)||!Number.isSafeInteger(l.p)||!['daily','cash','percent'].includes(l.mode)||l.pay.some(r=>!Number.isInteger(r.i)||r.i<0||r.i>=l.n||!Number.isSafeInteger(r.a)||r.a<=0||!Number.isFinite(Date.parse(r.date))))throw Error();schedule(l)}
+ for(let l of b.data){if(!Number.isInteger(l.n)||!Array.isArray(l.history)||!Array.isArray(l.pay)||!Number.isSafeInteger(l.p)||!['daily','cash','percent','monthly','round'].includes(l.mode)||l.pay.some(r=>!Number.isInteger(r.i)||r.i<0||r.i>=l.n||!Number.isSafeInteger(r.a)||r.a<=0||!Number.isFinite(Date.parse(r.date))))throw Error();schedule(l)}
  if(confirm('แทนที่ข้อมูลในเครื่องนี้ด้วย '+b.data.length+' สัญญา?')&&await save(b.data))view(0)
  }catch{alert('อ่านไฟล์ไม่ได้หรือเป็นข้อมูลคนละรุ่น')}}
 }
@@ -114,7 +125,7 @@ function reminders(){
  const stamp=new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'
  let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meetung//Reminder//TH']
  for(let d of dates){let k=d.replaceAll('-','')
- lines.push('BEGIN:VEVENT','UID:meetung-'+k+'@local','DTSTAMP:'+stamp,'DTSTART:'+k+'T090000','DURATION:PT15M','SUMMARY:Meetung · ตรวจรอบรับเงิน','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Meetung','TRIGGER:PT0M','END:VALARM','END:VEVENT')}
+ lines.push('BEGIN:VEVENT','UID:meetung-'+k+'@local','DTSTAMP:'+stamp,'DTSTART:'+k+'T090000','DURATION:PT15M','SUMMARY:Meetung · ตรวจรอบรับเงิน','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Meetung','TRIGGER:-P1D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Meetung','TRIGGER:PT0M','END:VALARM','END:VEVENT')}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([[...lines,'END:VCALENDAR',''].join('\\r\\n')],{type:'text/calendar'}));a.download='Meetung.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 function item(x){let l=data[x.j],status=!x.left?'ครบแล้ว':(x.received?'บางส่วน · ':'')+(x.late>0?'ค้าง '+x.late+' วัน':x.late===0?'วันนี้':'อีก '+(-x.late)+' วัน')
@@ -186,7 +197,7 @@ function calendar(){
  let k=iso(d),r=a.filter(x=>x.due===k),v=sum(r)/100
  h+='<button class="'+(k===selected?'active':v&&k<today()?'late':r.length?'ok':'')+'" onclick="selected=this.value;calendar()" value="'+k+'">'+d.getUTCDate()+'<small>'+(v?v>=10000?Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:2}).format(v):v<1?'<1':Math.floor(v):r.length?'✓':'&nbsp;')+'</small></button>'
  }
- $('app').innerHTML=h+'</div><small>บาทโดยประมาณ · K พัน · M ล้าน · ✓ รับครบ</small><h2>'+date(selected)+' · '+money(sum(s))+'</h2>'+(s.map(item).join('')||'ไม่มีงวดในวันนี้')+'<section><button onclick="reminders()">ส่งออกวันเตือน (.ics)</button><small>นำไฟล์เข้าปฏิทินมือถือเพื่อตั้งเตือน 09.00 น. ทุกวันที่มียอดตั้งแต่วันนี้ ไม่แนบชื่อหรือยอด ไม่อัปเดตเมื่อแก้สัญญาหรือรับเงิน</small></section>'
+ $('app').innerHTML=h+'</div><small>บาทโดยประมาณ · K พัน · M ล้าน · ✓ รับครบ</small><h2>'+date(selected)+' · '+money(sum(s))+'</h2>'+(s.map(item).join('')||'ไม่มีงวดในวันนี้')+'<section><button onclick="reminders()">ส่งออกวันเตือน (.ics)</button><small>นำไฟล์เข้าปฏิทินมือถือเพื่อตั้งเตือน 09.00 น. ก่อน 1 วันและวันครบกำหนดตั้งแต่วันนี้ ไม่แนบชื่อหรือยอด ไม่อัปเดตเมื่อแก้สัญญาหรือรับเงิน</small></section>'
 }
 const endpoint='https://ozukgwpljepsnirppuma.supabase.co',apikey='sb_publishable_XEjgwx_x7MsTFjEwp0JPow_0qNf7IW8'
 const vaultName='mt.personal.backup.v1', enc=new TextEncoder()
