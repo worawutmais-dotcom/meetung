@@ -5,6 +5,75 @@ body.dark{--bg:#101917;--card:#192723;--ink:#eff7f3;--mut:#abc0b9;--line:#30443d
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}header{margin:6px 0 20px}strong{font: bold 34px Georgia;letter-spacing:-2px;color:var(--accent)}small,label{display:block;color:var(--mut);font-size:13px}section,article,details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}article{background:radial-gradient(circle at 104% -10%,#387467,transparent 52%),#103b35;color:white;padding:22px;border:none}article small{color:#c1dfd5}h1{font-size:clamp(26px,7vw,39px);margin:4px 0 16px;letter-spacing:-1px}h2{font-size:18px;margin:21px 0 8px}button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:10px;min-height:44px}button,summary{cursor:pointer;font-weight:600}button:active{opacity:.65}input,select{width:100%;font-size:16px;margin:4px 0 12px;color:var(--ink)}.primary,button.active{background:#106450;color:white;border-color:transparent}.primary{width:100%;padding:13px}nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,740px);background:var(--card);border-top:1px solid var(--line);padding:10px 6px calc(10px + env(safe-area-inset-bottom));gap:2px}nav button{flex:1;border:none;font-size:13px;padding:7px 0}.grid,.week{display:grid;grid-template-columns:1fr 1fr;gap:9px}.week{grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.week button{padding:4px 0;font-size:14px}.week small{font-size:10px;color:inherit}.late{color:var(--red)}.ok{color:var(--accent)}.item{margin-top:10px;padding:12px 0;border-top:1px solid var(--line)}.flat{border:none;background:none;text-align:left;padding:0;flex:1}.right{text-align:right}.muted{color:var(--mut)}.tag{color:#e9d79e;font-size:12px}hr{border:0;border-top:1px solid #ffffff35;margin:14px 0}a{color:var(--accent)}@media print{nav,header,button{display:none}}
 body{background:var(--bg);padding-top:max(12px,env(safe-area-inset-top))}header{margin-bottom:12px}article{position:relative;overflow:hidden;background:linear-gradient(115deg,#092e30,#105a4d);border-radius:24px;box-shadow:0 10px 25px #103c301c}article:before{content:"";position:absolute;right:-85px;top:-125px;width:240px;height:240px;border:1px solid #fff2;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 40px #ffffff08,0 0 0 62px #ffffff08;pointer-events:none}article>*{position:relative}section{box-shadow:0 4px 16px #102e2610}nav{border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #102e260c}nav button{font-size:14px}button{transition:background .15s}button:active{transform:scale(.98)}input:focus,select:focus{outline:2px solid var(--accent)}#sync{font-size:12px;color:var(--accent);background:transparent;border:0;display:block;margin-left:auto}#auth{max-width:440px;margin:auto}#auth button{width:100%}.meter{height:7px;background:var(--line);border-radius:6px;margin:12px 0;overflow:hidden}.meter i{display:block;height:100%;background:var(--accent)}.item{flex-wrap:wrap}.item .flat{min-width:95px}input[type=date]{appearance:none;max-width:100%}
 nav button{font-size:12px;display:grid;justify-items:center;gap:4px}nav .plus svg{background:#106450;color:white;border-radius:12px;padding:5px;width:34px;height:34px;margin-top:-12px}nav{z-index:4}button.eye{color:white;background:#ffffff14;border:none;font-size:13px}article{padding:14px 19px 19px}article b{font-size:18px}article h1{font-size:clamp(28px,8vw,39px)}.filters,.spark{display:flex;gap:4px}.filters button{flex:auto;font-size:13px;padding:4px}.stamp{font-size:13px;font-weight:650;margin-top:12px}.stamp:first-child{margin-top:0}.item{padding:10px 0;margin-top:5px}.item .flat{min-width:75px}.item button:not(.flat){background:#12634f;color:white;border:none;font-size:13px}.item .right{max-width:42%}.spark button{display:flex;flex:1;flex-direction:column;justify-content:end;align-items:center;padding:0;border:none;font-size:10px;height:76px;gap:4px}.spark i{background:var(--accent);width:100%;border-radius:4px}dialog,textarea{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;width:min(92vw,400px)}dialog::backdrop{background:#10252099}textarea{width:100%;font:inherit;padding:10px}#sync{margin-top:-10px}#tools button{padding:6px;font-size:13px}header{margin-bottom:4px}.week button{min-height:52px}details .flat{width:100%}#queue{padding:13px}body:has(#pinForm) #tools,body:has(#pinForm) #tabs{display:none}
+
+/* Emerald mobile surfaces */
+body{--soft:#daeee5;--deep:#075e49;--shadow:0 4px 16px #103c3009;padding-bottom:calc(108px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%;accent-color:var(--accent)}
+body.dark{--soft:#203f36;--deep:#a2efd2;--shadow:none;--bg:#0d1916;--card:#162923;--line:#30483f}
+html{scroll-padding-block:72px calc(120px + env(safe-area-inset-bottom))}
+body :is(button,input,select,textarea,summary){max-width:100%;touch-action:manipulation}
+input:not([type=range]),select,textarea{font-size:16px;min-height:48px;display:block;appearance:auto;width:100%;margin:6px 0 14px;border-radius:12px;background:var(--card);color:var(--ink)}
+input[type=date],#fields input[type=date]{appearance:none;-webkit-appearance:none;text-align:left;min-width:0}
+input::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
+[hidden]{display:none!important}
+label{font-size:14px}button{border-radius:13px;line-height:1.45}
+body :is(section,details,article,dialog){border-radius:20px;box-shadow:var(--shadow)}
+article,.moneyHead{color:#fff;background:linear-gradient(125deg,#064938,#087663)}
+article small,.moneyHead small{color:#d3f2e4}
+article h1,.moneyHead h1{margin:3px 0 5px;line-height:1.25;font-size:clamp(28px,8vw,37px)}
+#app h2{font-size:18px;line-height:1.45;margin:16px 0 10px}
+#app>h2:first-child,#app>.row:first-child h2{margin-top:9px}
+section>h2:first-child{margin-top:0!important}
+section,details{padding:15px}
+summary{color:var(--deep);min-height:44px;align-content:center}
+details[open]>summary{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+button.primary,button.active,#noteBox button:last-child,#delay{background:#07634f;color:#fff;border-color:transparent}
+body.dark .dashActions button+button,.secondary,#app>button:not(.primary),section button:not(.flat,.primary,.take,.who,.eye,#delay),#cloudPanel button,#principalOnly{color:var(--deep);background:var(--soft);border-color:transparent}
+#tabs button{line-height:1.4;font-size:12px}
+#tabs .active:not(.plus){color:var(--accent);background:var(--soft)}
+#tabs .plus{background:transparent;color:var(--accent)}#tabs .plus svg{color:white}
+#app>.row:first-child>button:last-child{color:var(--deep);background:var(--soft);border:0}
+#app>.item,.paper{padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:9px 0}
+#app .item .flat{min-width:68px}#app .item .right{max-width:41%}
+#app .item button:not(.flat){color:white;background:#07634f;padding:9px}
+#app .item .flat small{font-weight:400}
+#app>button[onclick^=remind]{width:100%;margin-bottom:10px}
+#app>section:has(>button[onclick^=undo]){display:flex;flex-direction:column;gap:9px}
+#app>section:has(>button[onclick^=undo]) button{align-self:flex-end;font-size:13px}
+#list details{padding:13px 15px;margin:9px 0}#list summary{list-style:none;position:relative;padding-right:24px}
+#list summary::-webkit-details-marker{display:none}
+#list summary:after{content:'›';position:absolute;right:2px;top:5px;font-size:22px}
+#list details[open] summary:after{transform:rotate(90deg)}
+#list summary small{margin-top:4px;font-weight:400}#list .flat{display:block}
+#app>input[placeholder^=ค้นหา]{padding-inline:15px;border-radius:16px}
+.moneyHead{padding:16px;border-radius:16px;margin-bottom:15px}
+#split,#forecast{background:var(--soft);color:var(--deep);border-radius:14px;padding:10px 13px}#forecast p{margin:6px 0}
+#forecast small{color:var(--deep)}
+#ratio{padding:0;margin:0;width:100%}#principalOnly,#delay,#cloudPanel button,#versions button,section:has(#restore) button{width:100%;margin-block:5px}
+#app #paid{font-size:22px;font-weight:bold;color:var(--accent)}
+#app section:has(#finish) small{margin-bottom:9px}
+#app section:has(#finish) h1{color:var(--accent)}
+#app section:has(#delay)>p{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#app section:has(#delay)>details{box-shadow:none;margin-bottom:0;padding:7px 12px}
+#cloudPanel p,section:has(#restore) p{font-size:14px;color:var(--mut);margin:9px 0}
+#app>a{display:block;text-align:center;padding:12px;border-radius:14px;background:var(--soft);color:var(--deep);text-decoration:none}
+input[type=file]{font-size:13px;padding:9px}
+dialog{padding:18px;width:min(92vw,420px);max-height:88dvh;overflow:auto}dialog::backdrop{background:#031e19a8}
+dialog button{flex:1}dialog .row{margin-top:15px}
+#app section:has(#pairForm){margin:6vh auto 0;max-width:420px;padding:20px}
+#pairForm #pin{text-align:center;font-size:24px;letter-spacing:.3em}#pin::placeholder{font-size:16px;letter-spacing:0}
+#pinMsg{color:var(--red)}
+.week{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 6px;background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:6px}
+.week button{border:none;background:var(--bg);border-radius:10px;padding:4px 0;line-height:1.6}
+.week button.ok{color:var(--deep);background:var(--soft)}
+.week button.active{background:#07634f;color:#fff}.week button.late{background:color-mix(in srgb,var(--red) 11%,var(--card))}
+.week>small{font-size:12px;padding-block:3px}.week button small{white-space:nowrap;font:600 clamp(9px,2.65vw,12px) Arial}
+.period{margin-top:8px}.period button{width:44px;font-size:21px;padding:0}
+article.row button{background:#ffffff20;color:white;border:1px solid #ffffff45}
+#app .meter{height:10px;margin:14px 0}
+#app .meter i{border-radius:10px}
+@media(max-width:360px){.week{gap:2px;padding-inline:3px}section,details{padding:12px}.item{gap:5px}#tabs button{font-size:11px}.row{gap:6px}#app h2{font-size:17px}}
+@media print{#cloudState,#tabs{display:none!important}article,.moneyHead{color:#152e2c;background:white}article small,.moneyHead small{color:#152e2c}}
+#list summary:after{right:7px;transform-origin:center}#list details[open] summary:after{transform:none;content:'⌄'}#app article.row>button{color:#fff;background:#ffffff20;border:1px solid #ffffff45}header>button{color:var(--ink);background:var(--card)}body:has(#record) nav,body:has(#finish) nav{display:none}body:has(#record),body:has(#finish){padding-bottom:calc(35px + env(safe-area-inset-bottom))}#app:has(#record)>button,#app:has(#finish)>button{width:100%}body.dark #fields section>b i{background:var(--soft);color:var(--deep)}#app .period button{background:var(--card);color:var(--accent)}
 </style>
 <header><div><div style="display:flex;align-items:center;gap:10px"><img width="46" height="46" src="icon.svg" alt=""><div><strong style="font:600 25px system-ui;letter-spacing:-1px">Meetung</strong><small>ระบบบริหารเงินกู้</small></div></div></div><div id="tools" hidden><button onclick="view(3)">บัญชี</button></div><button onclick="theme()" aria-label="เปลี่ยนธีม">◐</button></header>
 <button id="sync" hidden onclick="refreshLedger(true)" style="display:none">↻ ตรวจยอดล่าสุด</button><dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><main id="app"></main><nav id="tabs"></nav>
@@ -202,7 +271,7 @@ async function copyMsg(){try{await navigator.clipboard.writeText($('message').va
 function move(k){let d=new Date(selected);selected=iso(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+k,1)));calendar()}
 function calendar(){
  let m=selected.slice(0,7),d=new Date(m+'-01'),a=events().filter(x=>x.due.startsWith(m)),s=a.filter(x=>x.due===selected)
- let h='<div class="row"><button onclick="move(-1)">‹</button><b>'+new Date(m+'-01T12:00').toLocaleDateString('th-TH',{month:'long',year:'numeric'})+'</b><button onclick="move(1)">›</button></div><section class="row"><div><small>เหลือรับตามงวดเดือนนี้</small><b>'+money(sum(a))+'</b></div><button onclick="selected=today();calendar()">วันนี้</button></section><div class="week">'+['อา','จ','อ','พ','พฤ','ศ','ส'].map(v=>'<small>'+v+'</small>').join('')+'<i></i>'.repeat(d.getUTCDay())
+ let h='<div class="row period"><button aria-label="เดือนก่อน" onclick="move(-1)">‹</button><b>'+new Date(m+'-01T12:00').toLocaleDateString('th-TH',{month:'long',year:'numeric'})+'</b><button aria-label="เดือนถัดไป" onclick="move(1)">›</button></div><article class="row"><div><small>เหลือรับตามงวดเดือนนี้</small><h1>'+money(sum(a))+'</h1></div><button onclick="selected=today();calendar()">วันนี้</button></article><div class="week">'+['อา','จ','อ','พ','พฤ','ศ','ส'].map(v=>'<small>'+v+'</small>').join('')+'<i></i>'.repeat(d.getUTCDay())
  for(;iso(d).startsWith(m);d.setUTCDate(d.getUTCDate()+1)){
  let k=iso(d),r=a.filter(x=>x.due===k),v=sum(r)/100
  h+='<button class="'+(k===selected?'active':v&&k<today()?'late':r.length?'ok':'')+'" onclick="selected=this.value;calendar()" value="'+k+'">'+d.getUTCDate()+'<small>'+(v?v>=10000?Intl.NumberFormat('en',{notation:'compact',maximumSignificantDigits:2}).format(v):v<1?'<1':Math.floor(v):r.length?'✓':'&nbsp;')+'</small></button>'
