@@ -389,11 +389,28 @@ async function sendDue(args={}){
 }
 function pushPanel(){
  const on=localStorage.getItem('mtpush13')
- $('push13').innerHTML='<b>เตือนรอบรับเงิน · 09.00 น. ไทย</b><p>เตือนก่อน 1 วัน วันนัด และทุกวันหากยังค้าง ส่งเฉพาะวันนัดแรกที่ค้างให้ระบบเตือน ไม่แสดงชื่อหรือยอดบนหน้าจอล็อก</p><button class="primary" onclick="togglePush()">'+(on?'ปิดแจ้งเตือนเครื่องนี้':'เปิดแจ้งเตือนเครื่องนี้')+'</button>'+(on?'<button onclick="localTest()">ลองแจ้งเตือนบนเครื่อง</button>':'')+'<small id="pushStatus">iPhone ให้เพิ่มแอปลงหน้าจอโฮม แล้วเปิดจากไอคอนก่อนอนุญาต</small>'
+ $('push13').innerHTML='<b>แจ้งเตือน · 09.00 น. เวลาไทย</b><p>เตือนก่อน 1 วัน วันนัด และเมื่อค้าง ไม่แสดงชื่อหรือยอดบนหน้าจอล็อก</p><button class="primary" id="pushToggle" onclick="togglePush()">'+(on?'ปิดแจ้งเตือนเครื่องนี้':'เปิดแจ้งเตือนเครื่องนี้')+'</button>'+(on?'<button id="test14" onclick="test14Run(true)">ทดสอบหลังปิดแอป</button><button onclick="test14Run(false)">ตรวจผลล่าสุด</button>':'')+'<small id="pushStatus" role="status">iPhone ให้เพิ่มลงหน้าจอโฮมแล้วเปิดจากไอคอนก่อนอนุญาต</small>'
+ if(on)test14Run(false)
+}
+async function test14Run(start){
+ const out=$('pushStatus'),target=localStorage.getItem('mtpush13')
+ try{
+ if(!target)return
+ const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription()
+ if(!sub||Notification.permission!=='granted'){out.textContent='สิทธิ์หรือการสมัครหมดอายุ ปิดแล้วเปิดแจ้งเตือนใหม่';return}
+ if(start)await sendDue({device:target,sub:sub.toJSON()})
+ const platform_name=start?(/Android/.test(navigator.userAgent)?'Android':/iPhone|iPad/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1?'iOS':'Web'):null
+ const res=await fetch(endpoint+'/rest/v1/rpc/mt_test',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({access_key:hex(await digest('meetung:access:'+vault().key)),target,platform_name})})
+ if(!res.ok)throw Error()
+ const r=await res.json()
+ out.textContent=!r?'พร้อมทดสอบ · หลังจากกดให้ปิดทุกหน้า Meetung แล้วรอ 1–2 นาที':r.shown?'รับเมื่อ '+new Date(r.shown).toLocaleString('th-TH')+(r.no_window?' · ไม่มีหน้าต่างเปิดอยู่':' · แอปยังเปิดอยู่'):r.status>=200&&r.status<300?'บริการรับส่งรับข้อความแล้ว รอเครื่องยืนยัน':r.status?'ส่งไม่สำเร็จ ('+r.status+') ลองปิดและเปิดแจ้งเตือนใหม่':Date.now()-Date.parse(r.scheduled)>180000?'ยังไม่มีผลจากเซิร์ฟเวอร์ ลองทดสอบใหม่':'ตั้งเวลาแล้ว ปิดทุกหน้า Meetung แล้วรอ 1–2 นาที จากนั้นกลับมาตรวจผล'
+ }catch{out.textContent='ตรวจการเชื่อมต่อไม่สำเร็จ กรุณาลองใหม่'}
 }
 async function togglePush(){
+ const button=$('pushToggle')
+ button.disabled=true
  try{
- if(!('PushManager' in window)||!navigator.serviceWorker?.controller)throw Error()
+ if(!('PushManager' in window)||!('Notification' in window)||!navigator.serviceWorker)throw Error()
  const id=localStorage.getItem('mtpush13')
  if(!id&&await Notification.requestPermission()!=='granted')throw Error()
  const reg=await navigator.serviceWorker.ready
@@ -403,11 +420,15 @@ async function togglePush(){
  const device=crypto.randomUUID()
  await sendDue({device,sub:sub.toJSON()});localStorage.setItem('mtpush13',device)
  }
- pushPanel()
+ if($('push13'))pushPanel()
  }catch{alert('ตั้งค่าไม่สำเร็จ ตรวจอินเทอร์เน็ต สิทธิ์แจ้งเตือน และเปิดแอปจากหน้าจอโฮมอีกครั้ง')}
+ finally{button.disabled=false}
 }
-async function localTest(){try{await (await navigator.serviceWorker.ready).showNotification('Meetung',{body:'ทดสอบแจ้งเตือนบนเครื่องสำเร็จ'})}catch{alert('กรุณาตรวจสิทธิ์แจ้งเตือน')}}
-
+function landing14(){
+ const n=location.hash==='#push'?3:location.hash==='#calendar'?1:0
+ if(n)history.replaceState(null,'',location.pathname)
+ view(n)
+}
 function settings(){
  $('app').innerHTML='<article><small>ข้อมูลและการสำรอง</small><h1>'+data.length+' สัญญา</h1><small>สมุดกลาง · Supabase</small></article><section id="push13"></section><section id="cloudPanel"></section><a href="./demo.html">ทดลอง 4 สัญญา · แยกจากข้อมูลจริง</a><h2>ประวัติในเครื่อง</h2><section>'+data.length+' สัญญา · ซิงก์ผ่าน Supabase<p>ล้างข้อมูลเว็บหรือเปลี่ยนเครื่องอาจทำให้ข้อมูลหาย โปรดดาวน์โหลดสำรองเป็นประจำ</p><p><button onclick="versions()">สำรองอัตโนมัติ · 50 รุ่นล่าสุด</button></p><div id="versions"></div><small>เก็บไฟล์สำรองไว้ในที่ส่วนตัว ไฟล์นี้ไม่มีการเข้ารหัส</small><p><button onclick="backup()">ดาวน์โหลดสำรอง</button></p><label>กู้คืนไฟล์สำรอง<input id="restore" type="file" accept=".json"></label><p><a href="cloud.html">เข้าเวอร์ชันบัญชีเดิมเพื่อดาวน์โหลดสำรอง</a></p></section>'
  pushPanel();cloudPanel()
@@ -715,8 +736,7 @@ function pinPage(book,setup){
  }
  }else if(box!=='ok')throw Error()
  localStorage.setItem(linkKey,book);if(!dirty)base=vault().version
- history.replaceState(null,'',location.pathname)
- $('tabs').hidden=false;$('tabs').style.display='';$('cloudState').hidden=false;recovering=false;view(0);syncCloud()
+ $('tabs').hidden=false;$('tabs').style.display='';$('cloudState').hidden=false;recovering=false;landing14();syncCloud()
  }catch{$('pinMsg').textContent='เชื่อมต่อไม่ได้ โปรดตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง'}
  finally{if($('pairConfirm'))$('pairConfirm').disabled=false}
  }
@@ -745,7 +765,7 @@ async function openLocal(){
  base=ack?v.version:last&&Object.hasOwn(last,'parent')?last.parent:v?.version||null
  dirty=!!last&&!ack&&(!last.uid||last.uid!==base)
  if(last&&!last.uid&&!v.pending)localStorage.setItem(vaultName,JSON.stringify({...v,pending:crypto.randomUUID()}))
- view(0);syncCloud()
+ landing14();syncCloud()
 }
 openLocal().catch(()=>{$('app').textContent='เปิดข้อมูลในเครื่องไม่ได้ กรุณาเปิดใน Safari หรือ Chrome โหมดปกติ'})
 if(location.protocol==='https:'&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
