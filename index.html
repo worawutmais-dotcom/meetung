@@ -76,7 +76,7 @@ article.row button{background:#ffffff20;color:white;border:1px solid #ffffff45}
 #list summary:after{right:7px;transform-origin:center}#list details[open] summary:after{transform:none;content:'⌄'}#app article.row>button{color:#fff;background:#ffffff20;border:1px solid #ffffff45}header>button{color:var(--ink);background:var(--card)}body:has(#record) nav,body:has(#finish) nav{display:none}body:has(#record),body:has(#finish){padding-bottom:calc(35px + env(safe-area-inset-bottom))}#app:has(#record)>button,#app:has(#finish)>button{width:100%}body.dark #fields section>b i{background:var(--soft);color:var(--deep)}#app .period button{background:var(--card);color:var(--accent)}
 #panel13{width:min(94vw,465px);padding:16px;max-height:90dvh}#panel13 .dismiss{display:block;margin-left:auto;margin-bottom:8px;color:var(--accent)}#slip{width:100%;max-height:55dvh;object-fit:contain;background:white;border-radius:12px}#dl{display:block;padding:12px;text-align:center}#warn13{color:var(--red)}.tools13{display:flex;flex-wrap:wrap;gap:8px}.tools13 button{flex:1;padding:8px;font-size:14px}#app .receipt .tools13 button:last-child:not(:first-child){background:var(--bg);color:var(--mut)}#push13 button{width:100%;margin-bottom:9px}#push13 p{font-size:14px}#app #history13{width:100%;margin-bottom:8px}#panel13 details{font-size:14px}#flow13 .row{margin:0}#flow13 b{max-width:56%}#app #period13{width:100%}.actions15{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.actions15 button,.full15{font-size:14px;background:var(--soft);color:var(--deep)}.full15{width:100%;margin:7px 0 12px}.danger15,#app button.danger15,#panel13 button.danger15{color:var(--red);background:var(--card);border:1px solid var(--red)}#panel13 .full15{flex:none}#panel13 section{padding:13px}#month15{padding:12px 15px}#month15 .row button{width:44px;font-size:22px;padding:0}#month15 .row button:disabled{opacity:.35}#month15 .grid{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}#month15 .grid b{font-size:18px;color:var(--accent)}#month15 .full15{margin:8px 0 0}#month15>small{font-size:12px}.brief17{margin-top:8px}.brief17 button{font-size:14px;color:var(--accent)}.brief17 button:first-child{color:var(--red)}#flow13 button{margin:8px 0}#flow13 h3{margin-bottom:0}#app .dashTitle h2{margin:8px 0}#app .emerald{padding-block:9px 14px}#app .emerald hr{margin:8px 0}#kind17{font-size:16px}</style>
 <header><div><div style="display:flex;align-items:center;gap:10px"><img width="46" height="46" src="lucky.svg" alt=""><div><strong style="font:600 25px system-ui;letter-spacing:-1px">Meetung</strong><small>สมุดรับเงินส่วนตัว</small></div></div></div><div id="tools" hidden><button onclick="view(3)">ข้อมูล</button></div><button onclick="theme()" aria-label="เปลี่ยนธีม">◐</button></header>
-<dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><button id="cloudState" style="width:100%;font-size:13px;color:var(--accent)" onclick="view(3)">กำลังตรวจยอด</button><dialog id="panel13"></dialog><main id="app"></main><nav id="tabs"></nav>
+<dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><button id="cloudState" style="width:100%;font-size:13px;color:var(--accent)" onclick="check18()">กำลังตรวจยอด</button><dialog id="panel13"></dialog><main id="app"></main><nav id="tabs"></nav>
 <script>
 const $=id=>document.getElementById(id), key='mae:new:1', day=86400000
 const iso=d=>d.toISOString().slice(0,10),today=()=>iso(new Date(Date.now()-new Date().getTimezoneOffset()*60000)),diff=(a,b)=>(Date.parse(b)-Date.parse(a))/day
@@ -716,7 +716,7 @@ function statusCloud(msg){
  $('cloudState').textContent=msg
 }
 let base=null,dirty=false,conflicted=false,stale=false
-const readyText=()=> '✓ Supabase · ตรวจแล้ว '+new Date().toLocaleTimeString('th-TH')+(vault()?.kept?'':' · เก็บรหัสเชื่อมเครื่อง ›')
+const readyText=()=> (joined18?'✓ Realtime · ตรวจแล้ว ':'✓ Supabase · ตรวจแล้ว ')+new Date().toLocaleTimeString('th-TH')+(vault()?.kept?'':' · เก็บรหัสเชื่อมเครื่อง ›')
 async function unpack(key,r){
  const raw=Uint8Array.from(atob(r.packet),c=>c.charCodeAt(0))
  const rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},await aes(key),raw.slice(12))))
@@ -743,7 +743,7 @@ function conflict(){
 }
 async function save(rows,action,bin=bin15,restoring,book=fund17){
  if(!db||recovering||uploading||conflicted||stale){
- alert(conflicted||stale?'มีข้อมูลใหม่ กรุณาเปิดเมนูข้อมูลก่อนทำรายการ':'กำลังซิงก์ กรุณาลองอีกครั้ง');return false
+ alert(conflicted||stale?'มีข้อมูลใหม่ ยังไม่ได้บันทึก แตะแถบสถานะด้านบนเพื่อตรวจสอบ':'กำลังซิงก์ กรุณาลองอีกครั้ง');return false
  }
  uploading=true;document.body.inert=true
  try{
@@ -760,9 +760,9 @@ async function save(rows,action,bin=bin15,restoring,book=fund17){
  if(navigator.onLine&&!dirty)result=await pushRows(v.key,rows,uid)
  }catch(err){if(err.message==='size')throw err}
  if(result&&result.version!==uid){
- stale=true;statusCloud('ข้อมูลเปลี่ยน · โหลดล่าสุดก่อนบันทึก')
- alert('เครื่องอื่นบันทึกก่อนแล้ว รายการนี้ยังไม่ถูกบันทึก จะโหลดข้อมูลล่าสุดให้ตรวจอีกครั้ง')
- location.reload();return false
+ stale=true;statusCloud('อีกเครื่องบันทึกก่อน · แตะเพื่อโหลดล่าสุด')
+ alert('เครื่องอื่นบันทึกก่อนแล้ว รายการนี้ยังไม่ถูกบันทึก แตะแถบสถานะเพื่อโหลดล่าสุดแล้วตรวจยอดอีกครั้ง')
+ return false
  }
  const stored=await cacheRows(rows,uid,result?uid:base)
  if(!stored){location.reload();return false}
@@ -773,6 +773,7 @@ async function save(rows,action,bin=bin15,restoring,book=fund17){
  finally{uploading=false;document.body.inert=false}
 }
 async function syncCloud(force=false){
+ connect18().catch(()=>{})
  if(uploading||recovering||!db||conflicted)return
  if(!navigator.onLine){statusCloud(dirty?"รอส่ง Supabase · อย่าล้างข้อมูล":"ออฟไลน์ · แสดงข้อมูลในเครื่อง");return}
  const v=vault()
@@ -877,11 +878,62 @@ function pinPage(book,setup){
  }
 }
 function cloudPanel(){
- $('cloudPanel').innerHTML='<b>สมุดกลาง · Supabase</b><p>เปิดลิงก์หลักบนมือถือเครื่องใหม่แล้วใส่ PIN กลางครั้งเดียว ทุกเครื่องที่เชื่อมแล้วดูและแก้ไขข้อมูลได้</p><button onclick="syncCloud(true)">โหลดข้อมูลล่าสุด</button><p><button onclick="importOld()">ตรวจและนำเข้าสัญญาเดิมจากเครื่องนี้</button></p><small>ตรวจยอดทุก 15 วินาที ขณะออฟไลน์จะรอส่งเมื่อกลับมาออนไลน์</small>'
+ $('cloudPanel').innerHTML='<b>สมุดกลาง · Supabase</b><p>เปิดลิงก์หลักบนมือถือเครื่องใหม่แล้วใส่ PIN กลางครั้งเดียว ทุกเครื่องที่เชื่อมแล้วดูและแก้ไขข้อมูลได้</p><button onclick="syncCloud(true)">โหลดข้อมูลล่าสุด</button><p><button onclick="importOld()">ตรวจและนำเข้าสัญญาเดิมจากเครื่องนี้</button></p><small>ซิงก์ทันทีผ่าน Supabase Realtime เมื่อเชื่อมต่อได้ ขณะออฟไลน์จะรอส่งเมื่อกลับมาออนไลน์</small>'
  if(conflicted)$('cloudPanel').insertAdjacentHTML('afterbegin','<section class="late">ข้อมูลชนกัน เก็บสำเนาก่อนโหลดข้อมูลกลาง<p><button onclick="backup()">ดาวน์โหลดสำเนา</button></p><button onclick="useServer()">ใช้ข้อมูลกลางแทน</button></section>')
 }
-window.addEventListener('online',syncCloud)
-setInterval(()=>{if(!document.hidden)syncCloud()},15000)
+let ws18,joined18=false,starting18=false,delay18=800,pending18,seen18
+function refresh18(version){
+ clearTimeout(pending18)
+ pending18=setTimeout(()=>{
+ if(version&&version===base)return
+ if(uploading||recovering)return refresh18(version)
+ syncCloud()
+ },180)
+}
+async function connect18(){
+ if(ws18||starting18||!navigator.onLine||!vault()?.key||recovering||!db)return
+ starting18=true
+ try{
+ const key=vault().key
+ const locator=hex(await digest(hex(await digest('meetung:access:'+key))))
+ const topic='realtime:mt18:'+hex(await digest('signal:'+locator))
+ const socket=ws18=new WebSocket(endpoint.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(apikey)+'&vsn=1.0.0')
+ let seq=1,pong=true
+ const send=(topic,event,payload)=>socket.send(JSON.stringify({topic,event,payload,ref:String(seq++),join_ref:topic==='phoenix'?null:'1'}))
+ const timer=setInterval(()=>{
+ if(!joined18||!pong||socket.readyState!==1)return socket.close()
+ pong=false;send('phoenix','heartbeat',{})
+ },22000)
+ socket.onopen=()=>send(topic,'phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[],private:false}})
+ socket.onmessage=e=>{
+ let m;try{m=JSON.parse(e.data)}catch{return}
+ if(m.topic==='phoenix'){pong=true;return}
+ if(m.topic!==topic)return
+ if(m.event==='phx_reply'&&m.ref==='1'){
+ if(m.payload.status!=='ok')return socket.close()
+ joined18=true;delay18=800;refresh18()
+ }else if(m.event==='broadcast'&&m.payload?.event==='changed'){
+ const version=m.payload.payload?.version
+ if(typeof version==='string'&&version!==base&&version!==seen18){seen18=version;refresh18(version)}
+ }else if(['phx_error','phx_close'].includes(m.event))socket.close()
+ }
+ socket.onclose=()=>{
+ clearInterval(timer);ws18=null;joined18=false;seen18=null
+ if(!dirty&&!stale&&!conflicted&&!recovering)statusCloud('กำลังเชื่อม Realtime ใหม่ · แตะเพื่อตรวจยอด')
+ setTimeout(connect18,delay18);delay18=Math.min(30000,delay18*2)
+ }
+ }finally{starting18=false}
+}
+function check18(){
+ if(stale&&!dirty&&!conflicted){
+ if(confirm('มีข้อมูลใหม่จากอีกเครื่อง โหลดล่าสุดและทิ้งข้อมูลที่ยังไม่ได้กดบันทึกหรือไม่?'))syncCloud(true)
+ }else if(!joined18&&!conflicted)syncCloud()
+ else view(3)
+}
+window.addEventListener('offline',()=>{ws18?.close();syncCloud()})
+window.addEventListener('online',()=>{connect18();refresh18()})
+setInterval(()=>{if(!document.hidden&&(!joined18||dirty))syncCloud()},10000)
+setInterval(()=>{if(!document.hidden&&!dirty&&!stale)syncCloud()},120000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncCloud()})
 window.addEventListener('offline',()=>statusCloud('ออฟไลน์ · แสดงข้อมูลในเครื่อง'))
 
