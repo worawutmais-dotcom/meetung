@@ -74,7 +74,7 @@ article.row button{background:#ffffff20;color:white;border:1px solid #ffffff45}
 @media(max-width:360px){.week{gap:2px;padding-inline:3px}section,details{padding:12px}.item{gap:5px}#tabs button{font-size:11px}.row{gap:6px}#app h2{font-size:17px}}
 @media print{#cloudState,#tabs{display:none!important}article,.moneyHead{color:#152e2c;background:white}article small,.moneyHead small{color:#152e2c}}
 #list summary:after{right:7px;transform-origin:center}#list details[open] summary:after{transform:none;content:'⌄'}#app article.row>button{color:#fff;background:#ffffff20;border:1px solid #ffffff45}header>button{color:var(--ink);background:var(--card)}body:has(#record) nav,body:has(#finish) nav{display:none}body:has(#record),body:has(#finish){padding-bottom:calc(35px + env(safe-area-inset-bottom))}#app:has(#record)>button,#app:has(#finish)>button{width:100%}body.dark #fields section>b i{background:var(--soft);color:var(--deep)}#app .period button{background:var(--card);color:var(--accent)}
-#panel13{width:min(94vw,465px);padding:16px;max-height:90dvh}#panel13 .dismiss{display:block;margin-left:auto;margin-bottom:8px;color:var(--accent)}#slip{width:100%;max-height:55dvh;object-fit:contain;background:white;border-radius:12px}#dl{display:block;padding:12px;text-align:center}#warn13{color:var(--red)}.tools13{display:flex;flex-wrap:wrap;gap:8px}.tools13 button{flex:1;padding:8px;font-size:14px}#app .receipt .tools13 button:last-child:not(:first-child){background:var(--bg);color:var(--mut)}#push13 button{width:100%;margin-bottom:9px}#push13 p{font-size:14px}#app #history13{width:100%;margin-bottom:8px}#panel13 details{font-size:14px}#flow13 .row{margin:0}#flow13 b{max-width:56%}#app #period13{width:100%}.actions15{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.actions15 button,.full15{font-size:14px;background:var(--soft);color:var(--deep)}.full15{width:100%;margin:7px 0 12px}.danger15,#app button.danger15,#panel13 button.danger15{color:var(--red);background:var(--card);border:1px solid var(--red)}#panel13 .full15{flex:none}#panel13 section{padding:13px}#month15{padding:12px 15px}#month15 .row button{width:44px;font-size:22px;padding:0}#month15 .row button:disabled{opacity:.35}#month15 .grid{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}#month15 .grid b{font-size:18px;color:var(--accent)}#month15 .full15{margin:8px 0 0}#month15>small{font-size:12px}</style>
+#panel13{width:min(94vw,465px);padding:16px;max-height:90dvh}#panel13 .dismiss{display:block;margin-left:auto;margin-bottom:8px;color:var(--accent)}#slip{width:100%;max-height:55dvh;object-fit:contain;background:white;border-radius:12px}#dl{display:block;padding:12px;text-align:center}#warn13{color:var(--red)}.tools13{display:flex;flex-wrap:wrap;gap:8px}.tools13 button{flex:1;padding:8px;font-size:14px}#app .receipt .tools13 button:last-child:not(:first-child){background:var(--bg);color:var(--mut)}#push13 button{width:100%;margin-bottom:9px}#push13 p{font-size:14px}#app #history13{width:100%;margin-bottom:8px}#panel13 details{font-size:14px}#flow13 .row{margin:0}#flow13 b{max-width:56%}#app #period13{width:100%}.actions15{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}.actions15 button,.full15{font-size:14px;background:var(--soft);color:var(--deep)}.full15{width:100%;margin:7px 0 12px}.danger15,#app button.danger15,#panel13 button.danger15{color:var(--red);background:var(--card);border:1px solid var(--red)}#panel13 .full15{flex:none}#panel13 section{padding:13px}#month15{padding:12px 15px}#month15 .row button{width:44px;font-size:22px;padding:0}#month15 .row button:disabled{opacity:.35}#month15 .grid{margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}#month15 .grid b{font-size:18px;color:var(--accent)}#month15 .full15{margin:8px 0 0}#month15>small{font-size:12px}.brief17{margin-top:8px}.brief17 button{font-size:14px;color:var(--accent)}.brief17 button:first-child{color:var(--red)}#flow13 button{margin:8px 0}#flow13 h3{margin-bottom:0}#app .dashTitle h2{margin:8px 0}#app .emerald{padding-block:9px 14px}#app .emerald hr{margin:8px 0}#kind17{font-size:16px}</style>
 <header><div><div style="display:flex;align-items:center;gap:10px"><img width="46" height="46" src="lucky.svg" alt=""><div><strong style="font:600 25px system-ui;letter-spacing:-1px">Meetung</strong><small>สมุดรับเงินส่วนตัว</small></div></div></div><div id="tools" hidden><button onclick="view(3)">ข้อมูล</button></div><button onclick="theme()" aria-label="เปลี่ยนธีม">◐</button></header>
 <dialog id="noteBox"><b>ข้อความแจ้งยอด</b><textarea rows="5" id="message"></textarea><small id="copied"></small><div class="row"><button onclick="$('noteBox').close()">ปิด</button><button onclick="copyMsg()">คัดลอก</button></div></dialog><button id="cloudState" style="width:100%;font-size:13px;color:var(--accent)" onclick="view(3)">กำลังตรวจยอด</button><dialog id="panel13"></dialog><main id="app"></main><nav id="tabs"></nav>
 <script>
@@ -96,16 +96,27 @@ function periods(l){
 }
 function monthlyFee(p,rate){if(!Number.isFinite(rate)||!Number.isSafeInteger(p))return NaN;return Number((BigInt(p)*BigInt(Math.round(rate*100))+5000n)/10000n)}
 function cycle(l){
- const paid=l.pay.filter(r=>!r.void),capital=l.p-paid.reduce((s,r)=>s+(r.a-r.interest),0),fee=monthlyFee(l.closed||l.renewed?l.p:capital,l.rate)
- if(l.pay.some(r=>!Number.isSafeInteger(r.interest)||r.interest<0||r.interest>r.a))throw Error('ตรวจประวัติดอก');if(capital<0||!Number.isSafeInteger(fee)||fee<1||l.end<=l.start)throw Error('ตรวจวันนัดแรกและดอกต่อเดือน')
- const rounds=paid.filter(r=>r.advance).length
- const received=paid.filter(r=>r.round===rounds).reduce((n,r)=>n+r.interest,0)
- const due=l.defer?.[rounds]||monthAt(l.anchor||l.end,rounds-(l.anchorAt||0))
+ const paid=l.pay.filter(r=>!r.void)
+ if(l.pay.some(r=>!Number.isSafeInteger(r.interest)||r.interest<0||r.interest>r.a)||!l.start||!l.end||l.end<=l.start||!Number.isFinite(Date.parse(l.end))||!(l.p>0&&monthlyFee(l.p,l.rate)>0))throw Error('ตรวจวันที่ เงินต้น และดอกต่อเดือน')
+ const capital=l.p-paid.reduce((s,r)=>s+r.a-r.interest,0)
+ if(capital<0||!Number.isSafeInteger(capital))throw Error('ยอดคืนต้นเกินเงินต้น')
+ const first=paid.filter(r=>r.advance).length,rows=[]
+ for(let k=first;k<first+1500;k++){
+ const due=l.defer?.[k]||monthAt(l.anchor||l.end,k-(l.anchorAt||0))
+ const late=diff(due,today())
+ if(rows.length&&late<0)break
+ const received=sum(paid.filter(r=>r.round===k),'interest')
+ const basis=paid.reduce((n,r)=>n-((r.round<k&&(r.date<due||r.round===k-1&&r.advance&&r.date===due)||(r.principalOnly||r.interest===0&&!r.advance)&&r.date<due)?r.a-r.interest:0),l.p)
+ const f=monthlyFee(basis,l.rate)
+ if(!Number.isSafeInteger(f)||f<0)throw Error('อัตราดอกไม่ถูกต้อง')
  const finished=l.closed||l.renewed
- return [{i:0,round:rounds,due,p:0,f:fee,received,left:finished?0:fee-received,capital:finished?0:capital,late:diff(due,today())}]
+ rows.push({i:rows.length,round:k,due,p:0,f,received,left:finished?0:Math.max(0,f-received),capital:finished||rows.length?0:capital,late})
+ if(finished||late<=0)break
+ }
+ return rows
 }
 function interest(l){
- return l.rolling?l.pay.reduce((s,r)=>s+(r.void?0:r.interest),0):schedule(l).reduce((s,x)=>s+Math.min(x.received,x.f),0)
+ if(l.loss17)return sum(l.loss17.parts.map(a=>({a})),'a');return l.rolling?l.pay.reduce((s,r)=>s+(r.void?0:r.interest),0):schedule(l).reduce((s,x)=>s+Math.min(x.received,x.f),0)
 }
 function info(j){
  const l=data[j],a=schedule(l),x=a.find(t=>t.left),paid=interest(l)
@@ -121,7 +132,7 @@ function postpone(j,i){collect(j,i);const panel=$('delay').closest('details');pa
 function delayBind(j,i){
  $('delay').onclick=async()=>{
  const d=structuredClone(data),l=d[j],a=schedule(l),x=a[i],v=$('later').value,k=l.rolling?x.round:i
- if(!v||v<=x.due||v<today()||a[i+1]&&v>=a[i+1].due)return alert('เลือกวันหลังนัดเดิม ตั้งแต่วันนี้และก่อนงวดถัดไป')
+ if(l.rolling&&a.length>1)return alert('มีหลายงวดค้าง กรุณาตรวจงวดเก่าก่อนผลัด เพื่อไม่ให้วันนัดเดิมหาย');if(!v||v<=x.due||v<today()||a[i+1]&&v>=a[i+1].due)return alert('เลือกวันหลังนัดเดิม ตั้งแต่วันนี้และก่อนงวดถัดไป')
  if(!confirm('เลื่อนไป '+date(v)+' โดยยอดเดิมไม่เปลี่ยน?'))return
  ;(l.defer??={})[k]=v
  if(l.rolling){l.anchor=v;l.anchorAt=k}
@@ -132,7 +143,7 @@ function delayBind(j,i){
 function quote(l){
  const a=schedule(l),capital=sum(a,'capital')
  const finished=!a.some(x=>x.left)
- const skip=!!(l.rolling&&!finished&&a[0].round&&!a[0].received&&l.pay.filter(r=>r.advance&&!r.void).at(-1)?.date===today()&&a[0].due>today())
+ const skip=!!(l.rolling&&!finished&&a[0].late<0)
  const fee=finished||skip?0:a.reduce((s,x)=>s+Math.max(0,x.f-x.received),0)
  return {a,capital,fee,skip,finished,total:capital+fee}
 }
@@ -160,7 +171,7 @@ function settle(j,renew){
  const batch=crypto.randomUUID()
  for(const x of a){
  const interest=Math.max(0,x.f-x.received),amount=interest+(renew?0:x.capital)
- if(amount)old.pay.push({batch,a:amount,i:x.i,date:today(),interest,round:x.round,method:(renew?'ต่อสัญญา':'ปิดยอด')+' · '+$('finishMethod').value})
+ if(amount)old.pay.push({batch,a:amount,i:l.rolling?0:x.i,date:today(),interest,round:x.round,method:(renew?'ต่อสัญญา':'ปิดยอด')+' · '+$('finishMethod').value})
  }
  ;(old.log??=[]).push(date(today())+(renew?' · ต่อสัญญา ยกต้น '+money(capital):' · ปิดสัญญา'))
  if(await save(d))detail(renew?d.length-1:j)
@@ -168,7 +179,7 @@ function settle(j,renew){
 }
 
 function schedule(l){
- if(l.rolling)return cycle(l)
+ if(l.loss17)return [{i:0,due:l.loss17.date,p:0,f:0,left:0,capital:0,received:0,late:0}];if(l.rolling)return cycle(l)
  let span=diff(l.start,l.end),fee=Math.round(l.mode==='cash'?l.rate*100:l.p*l.rate/100*(l.mode==='daily'?span/30:['round','monthly'].includes(l.mode)?periods(l):1))
  if(!(span>0&&span<=36525&&l.p>0&&l.rate>=0&&Number.isSafeInteger(l.p+fee)&&l.n>=1&&l.n<=Math.min(span,360)&&Number.isInteger(l.n)))throw Error('ตรวจวันที่ จำนวนงวด และยอดเงินอีกครั้ง')
  return Array.from({length:l.n},(_,i)=>{
@@ -235,18 +246,19 @@ const demo13=typeof pinKeys==='undefined'
 const deviceName=()=>{let d=localStorage.getItem('mtDevice13');if(!d){d=(/iPhone|iPad/.test(navigator.userAgent)?'iOS':/Android/.test(navigator.userAgent)?'Android':'เว็บ')+' '+crypto.randomUUID().slice(0,6);localStorage.setItem('mtDevice13',d)}return d}
 function parts(l,i){
  const r=l.pay[i]
- if(l.rolling)return r.interest
+ if(l.loss17)return l.loss17.parts[i]||0; if(l.rolling)return r.interest
  return Math.min(r.a,Math.max(0,schedule(l)[r.i].f-l.pay.slice(0,i).reduce((s,t)=>s+(!t.void&&t.i===r.i?t.a:0),0)))
 }
 function auditRows(rows,action,restoring){
  const at=new Date().toISOString(),device=deviceName()
  rows.forEach((l,i)=>{
+ if(l.fund17)return
  const old=data[i]
  if(JSON.stringify(old)===JSON.stringify(l)&&!action)return
  const rec=l.pay.slice(old?.pay.length||0)
  const canceled=l.pay.find((r,k)=>r.void&&!old?.pay[k]?.void)
  const value=rec.reduce((s,r)=>s+r.a,0)
- const op=action||(l.deleted15?'ลบสัญญา':old?.closed&&!l.closed?'ยกเลิกการปิดยอด':!old&&restoring?restoring:!old?l.carry?'รับโอนต้นจากสัญญาเดิม':'สร้างสัญญา':l.renewed&&!old.renewed?'ต่อสัญญา':l.closed&&!old.closed?'ปิดยอด':canceled?'ย้อนรายการ':rec.length?'รับชำระ':JSON.stringify(l.defer)!==JSON.stringify(old.defer)?'ผลัดงวด':'แก้ไขสัญญา')
+ const op=action||(l.loss17?'ตัดหนี้สูญ':old?.loss17?'คืนสถานะหนี้สูญ':l.deleted15?'ลบสัญญา':old?.closed&&!l.closed?'ยกเลิกการปิดยอด':!old&&restoring?restoring:!old?l.carry?'รับโอนต้นจากสัญญาเดิม':'สร้างสัญญา':l.renewed&&!old.renewed?'ต่อสัญญา':l.closed&&!old.closed?'ปิดยอด':canceled?'ย้อนรายการ':rec.length?'รับชำระ':JSON.stringify(l.defer)!==JSON.stringify(old.defer)?'ผลัดงวด':'แก้ไขสัญญา')
  for(const r of rec){r.ref??=crypto.randomUUID();r.at??=at}
  const summary=t=>t?{name:t.name,p:t.p,rate:t.rate,mode:t.mode,end:t.end,terms:t.n,due:schedule(t).find(x=>x.left)?.due||'',capital:sum(schedule(t),'capital'),paid:t.pay.filter(r=>!r.void).reduce((s,r)=>s+r.a,0)}:null
  l.audit=[...(l.audit||[]),{at,device,op,value:canceled?.a||value,before:summary(old),after:summary(l)}]
@@ -301,95 +313,140 @@ function authorize13(action){
  })
 }
 let month15=today().slice(0,7)
-function totals15(m,cutoff=31){
- let issued=0,principal=0,fee=0
- const inside=s=>s.startsWith(m)&&Number(s.slice(8,10))<=cutoff&&s<=today()
+let fund17=[]
+const types17={open:'ทุนตั้งต้น',add:'เติมทุน',out:'ถอนทุน',cost:'ค่าใช้จ่าย',loss:'ตัดหนี้สูญ'}
+function pack17(rows,book=fund17){
+ return book.length?[...rows,{fund17:book,deleted15:{at:new Date().toISOString(),device:'บัญชีทุน'},name:'บัญชีทุน',p:1,start:'2000-01-01',end:'2000-01-02',n:1,mode:'cash',rate:0,pay:[],history:[]}]:rows
+}
+function duplicate17(l,a,d){
+ const same=l.pay.filter(r=>!r.void&&r.date===d)
+ return !same.some(r=>r.a===a||r.batch&&sum(same.filter(t=>t.batch===r.batch),'a')===a)||confirm('พบยอด '+money(a)+' วันที่เดียวกันแล้ว ตรวจสลิปก่อนบันทึกเพิ่ม ยืนยันว่าเป็นอีกยอด?')
+}
+function ledger17(test){
+ const moves=fund17.filter(t=>!t.void&&test(t.date))
+ const amount=k=>sum(moves.filter(t=>t.kind===k),'a')
+ let issued=0,principal=0,fee=0,loss=0
  data.forEach(l=>{
- if(inside(l.start)&&!l.carry&&!l.note?.startsWith('ต่อจากสัญญา '))issued+=l.p
- l.pay.forEach((r,i)=>{if(!r.void&&inside(r.date)){const f=parts(l,i);principal+=r.a-f;fee+=f}})
+ if(test(l.start)&&!l.carry&&!l.note?.startsWith('ต่อจากสัญญา '))issued+=l.p
+ if(l.loss17&&test(l.loss17.date))loss+=l.loss17.a
+ l.pay.forEach((r,i)=>{if(!r.void&&test(r.date)){const f=parts(l,i);principal+=r.a-f;fee+=f}})
  })
- return {issued,principal,fee,net:principal+fee-issued}
+ const added=amount('open')+amount('add'),out=amount('out'),cost=amount('cost')
+ return {issued,principal,fee,loss,added,out,cost,profit:fee-cost-loss,net:principal+fee-issued-cost+added-out}
+}
+function totals15(m,cutoff=31){return ledger17(s=>s.startsWith(m)&&Number(s.slice(8,10))<=cutoff&&s<=today())}
+function balance17(m){
+ const prev=ledger17(s=>s.slice(0,7)<m),a=totals15(m)
+ const opening=prev.issued-prev.principal-prev.loss
+ return {...a,opening,closing:opening+a.issued-a.principal-a.loss,cash:prev.net+a.net}
+}
+function funds17(){
+ popup('<h2>บันทึกเงินทุนและค่าใช้จ่าย</h2><small>ทุนตั้งต้นคือทุนก่อนปล่อยกู้ครั้งแรก รวมเงินที่นำไปปล่อยแล้ว กรอกเพียงครั้งเดียว</small><label>รายการ<select id="type17">'+['open','add','out','cost'].map(k=>'<option value="'+k+'">'+types17[k]+'</option>').join('')+'</select></label>'+field('จำนวนเงิน (บาท)','value17','','number')+field('วันที่','date17',today(),'date')+field('หมายเหตุ','memo17')+'<button class="primary" id="save17">บันทึกรายการ</button>')
+ if(fund17.some(t=>!t.void&&t.kind==='open'))$('type17').value='add'
+ $('save17').onclick=async()=>{
+ const a=Math.round(100*$('value17').value),kind=$('type17').value,d=$('date17').value
+ if(!(a>0&&Number.isSafeInteger(a)&&$('value17').validity.valid&&d&&d<=today()))return alert('ตรวจยอดและวันที่')
+ if(kind==='open'&&fund17.some(t=>!t.void&&t.kind==='open'))return alert('มีทุนตั้งต้นแล้ว ให้เลือกเติมทุน')
+ if(!duplicate17({pay:fund17},a,d)||!confirm(types17[kind]+' '+money(a)+' วันที่ '+date(d)+'?'))return
+ const book=[...fund17,{a,kind,date:d,memo:$('memo17').value,device:deviceName(),at:new Date().toISOString()}]
+ if(await save(structuredClone(data),null,bin15,null,book)){$('panel13').close();view(4);$('period13').value=d.slice(0,7);financials()}
+ }
+}
+async function void17(i){
+ const t=fund17[i]
+ if(t.void||!await authorize13('ยกเลิก'+types17[t.kind]+' '+money(t.a))||fund17[i]!==t)return
+ const book=structuredClone(fund17);book[i].void=new Date().toISOString();book[i].by=deviceName()
+ if(await save(structuredClone(data),null,bin15,null,book))financials()
+}
+async function loss17(j){
+ const l=data[j],a=quote(l).capital
+ if(!a||l.closed||l.renewed||!confirm('ตัดต้นคงเหลือ '+money(a)+' ของ '+l.name+' ทั้งหมดเป็นหนี้สูญ? ไม่มีเงินสดรับ หยุดติดตามและไม่นำดอกที่ยังไม่ได้รับมาหักซ้ำ')||!await authorize13('ตัดหนี้สูญ')||data[j]!==l)return
+ const d=structuredClone(data);d[j].loss17={date:today(),a,parts:l.pay.map((r,i)=>r.void?0:parts(l,i))};d[j].closed=true
+ if(await save(d))detail(j)
+}
+async function recover17(j){
+ if(!await authorize13('คืนสถานะหนี้สูญ'))return
+ const d=structuredClone(data);delete d[j].loss17;d[j].closed=false
+ if(await save(d))detail(j)
 }
 function summary15(step=0){
  const current=today().slice(0,7)
- const shift=n=>monthAt(month15+'-01',n).slice(0,7)
- month15=shift(step)
+ month15=monthAt(month15+'-01',step).slice(0,7)
  if(month15>current)month15=current
- const thisMonth=month15===current,dayNo=Number(today().slice(-2))
- const a=totals15(month15),b=totals15(shift(-1),thisMonth?dayNo:31),diff=a.fee-b.fee
- const label=new Date(month15+'-01T12:00').toLocaleDateString('th-TH',{month:'long',year:'numeric'})
- let opening=0
- data.forEach(l=>{
- if(l.start.slice(0,7)<month15&&!l.carry&&!l.note?.startsWith('ต่อจากสัญญา '))opening+=l.p
- l.pay.forEach((r,i)=>{if(!r.void&&r.date.slice(0,7)<month15)opening-=r.a-parts(l,i)})
- })
- const closing=opening+a.issued-a.principal
- const change=privateMode?'ซ่อนยอด':!diff?'เท่าเดิม':(diff>0?'เพิ่ม ':'ลด ')+money(Math.abs(diff))+(b.fee?' ('+Math.abs(diff*100/b.fee).toFixed(1)+'%)':'')
- const cell=(t,n)=>'<div><small>'+t+'</small><b>'+money(n)+'</b></div>'
- $('month15').innerHTML='<div class="row"><button aria-label="เดือนก่อน" onclick="summary15(-1)">‹</button><b>'+label+'</b><button aria-label="เดือนถัดไป" '+(thisMonth?'disabled':'')+' onclick="summary15(1)">›</button></div><div class="grid">'+cell('ต้นยกมา',opening)+cell(thisMonth?'ต้นคงเหลือ':'ต้นสิ้นเดือน',closing)+cell('ปล่อยใหม่',a.issued)+cell('รับต้นคืน',a.principal)+cell('กำไรเบื้องต้น',a.fee)+cell('เงินสดสุทธิ',a.net)+'</div><small>ดอกรับ '+change+' เทียบ'+(thisMonth?'ช่วงเดียวกันเดือนก่อน':'เดือนก่อน')+'</small><small>กำไร = ดอกรับก่อนหักค่าใช้จ่ายและหนี้สูญ</small><small>เงินสดสุทธิ = ต้นคืน + ดอก − ปล่อยใหม่</small><button class="full15" onclick="view(4);$(\'period13\').value=month15;financials()">ดูรายงานเดือนที่เลือก ›</button>'
+ const a=balance17(month15),cell=(s,v)=>'<div><small>'+s+'</small><b>'+money(v)+'</b></div>'
+ $('month15').innerHTML='<div class="row"><button aria-label="เดือนก่อน" onclick="summary15(-1)">‹</button><b>'+date(month15+'-01').replace(/^\d+\s*/,'')+'</b><button aria-label="เดือนถัดไป" '+(month15===current?'disabled':'')+' onclick="summary15(1)">›</button></div><div class="grid">'+cell('ต้นคงเหลือ',a.closing)+cell('กำไรสุทธิที่บันทึก',a.profit)+cell('ดอกรับจริง',a.fee)+(fund17.some(t=>!t.void&&['open','add'].includes(t.kind)&&t.date.slice(0,7)<=month15)?cell('เงินสดคงเหลือ',a.cash):'<div><small>เงินสดคงเหลือ</small><b>ยังไม่ตั้งทุน</b></div>')+'</div><button class="full15" onclick="view(4);$(\'period13\').value=month15;financials()">ดูรายละเอียดและจัดการทุน ›</button>'
 }
 function financials(){
  const m=$('period13').value
  if(!m)return
- const {issued,principal,fee}=totals15(m)
+ const a=balance17(m),b=totals15(monthAt(m+'-01',-1).slice(0,7),m===today().slice(0,7)?Number(today().slice(8)):31)
  const row=(s,n)=>'<div class="row item">'+s+'<b>'+money(n)+'</b></div>'
- $('flow13').innerHTML=row('รับเงินต้นคืน',principal)+row('ดอกที่รับจริง',fee)+row('ปล่อยกู้ใหม่',issued)+row('เงินสดสุทธิ',principal+fee-issued)+row('กำไรเบื้องต้น',fee)+'<small>กำไรแสดงเฉพาะดอกที่รับ ยังไม่หักค่าใช้จ่ายและหนี้สูญ ไม่รวมต้นที่ยกมาจากสัญญาเดิมเป็นเงินปล่อยใหม่</small>'
+ $('flow13').innerHTML='<button class="primary" onclick="funds17()">＋ ทุน / ถอน / ค่าใช้จ่าย</button>'+row('กำไรสุทธิที่บันทึก',a.profit)+row('เปลี่ยนจากช่วงก่อน',a.profit-b.profit)+row('ดอกที่รับจริง',a.fee)+row('ค่าใช้จ่าย',a.cost)+row('หนี้สูญ',a.loss)+'<small>กำไร = ดอกรับ − ค่าใช้จ่าย − ต้นที่ตัดสูญ เดือนปัจจุบันเทียบถึงวันเดียวกันของเดือนก่อน</small><h3>เงินต้น</h3>'+row('ต้นยกมา',a.opening)+row('ปล่อยใหม่',a.issued)+row('รับต้นคืน',a.principal)+row('ต้นคงเหลือ',a.closing)+'<h3>เงินสด</h3>'+row('ทุนตั้งต้นและเติมทุน',a.added)+row('ถอนทุน',a.out)+row('เงินสดเปลี่ยนสุทธิ',a.net)+row('เงินสดคงเหลือ',a.cash)+row('เงินสดรวมต้นคงเหลือ',a.cash+a.closing)+(a.cash<0?'<p class="late">เงินสดติดลบ ตรวจทุนตั้งต้นและรายการย้อนหลัง</p>':'')+fund17.map((t,i)=>t.date.startsWith(m)?'<p>'+date(t.date)+' · '+esc(types17[t.kind])+' '+money(t.a)+'<small>'+esc(t.memo)+' · '+esc(t.device)+'</small>'+(t.void?'ยกเลิกแล้ว':'<button onclick="void17('+i+')">ย้อนรายการ</button>')+'</p>':'').join('')+'<details><summary>กำไรย้อนหลัง 12 เดือน</summary>'+Array.from({length:12},(_,i)=>{const key=monthAt(m+'-01',-i).slice(0,7);return row(key,totals15(key).profit)}).join('')+'</details>'
 }
-
 function detail(j){screen='detail'
  const l=data[j],{a,capital,fee,skip,finished,total}=quote(l)
- const status=l.renewed?'ต่อสัญญาแล้ว':finished?'ปิดสัญญาแล้ว':'ยอดปิดวันนี้'
+ const status=l.loss17?'ตัดหนี้สูญแล้ว':l.renewed?'ต่อสัญญาแล้ว':finished?'ปิดสัญญาแล้ว':'ยอดปิดวันนี้'
  const receipts=l.pay.map((r,i)=>{
- const f=l.rolling?r.interest:Math.min(r.a,Math.max(0,a[r.i].f-l.pay.slice(0,i).reduce((s,t)=>s+(!t.void&&t.i===r.i?t.a:0),0)))
+ const f=parts(l,i)
  const undoable=!r.void&&!l.closed&&!l.renewed&&(!l.rolling||(!l.pay.slice(i+1).some(t=>!t.void)&&!(l.anchorAt>r.round)))
  return '<section class="receipt"><div class="row"><b>'+date(r.date)+'</b><b class="'+(r.void?'muted':'ok')+'">'+money(r.a)+'</b></div><small>งวด '+((r.round??r.i)+1)+' · '+esc(r.method)+(r.void?' · ยกเลิกแล้ว':'')+'</small>'+(r.void?'':'<p>ดอก '+money(f)+' · คืนต้น '+money(r.a-f)+'</p>')+(r.void?'':'<div class="tools13"><button onclick="receipt('+j+','+i+')">'+(r.batch&&l.pay.filter(t=>t.batch===r.batch).length>1?'ใบรับเงินรวม':'ใบรับเงิน')+'</button>')+(undoable?'<button onclick="undo('+j+','+i+')">ย้อนรายการ</button>':'')+(r.void?'':'</div>')+'</section>'
  }).reverse().join('')
- $('app').innerHTML='<button onclick="view(2)">‹ แฟ้มลูกค้า</button><article><small>'+esc(l.name)+' · '+status+'</small><h1>'+money(total)+'</h1><small>ต้น '+money(capital)+' · ดอก '+money(fee)+'</small>'+(skip?'<small>รับดอกครบวันนี้แล้ว ไม่รวมดอกนัดถัดไป</small>':!l.rolling&&!finished?'<small>รวมดอกทุกงวดที่เหลือตามสัญญา</small>':'')+'</article>'+info(j)+(l.closed&&l.pay.at(-1)?.batch?'<button class="full15" onclick="reopen15('+j+')">ยกเลิกการปิดยอด</button>':'')+'<button id="history13" onclick="showAudit('+j+')">ประวัติการทำรายการ</button>'+
- '<details><summary>ข้อมูลสัญญาและการพิมพ์</summary><p>เริ่ม '+date(l.start)+' · ต้นเดิม '+money(l.p)+'</p><p>'+esc(l.phone||'')+' '+esc(l.note||'')+'</p><div class="row">'+(finished?'':'<button onclick="edit('+j+')">แก้ไข</button>')+'<button onclick="window.print()">พิมพ์สรุป</button></div></details><button class="danger15 full15" onclick="remove15(['+j+'])">ลบสัญญานี้</button>'+
+ $('app').innerHTML='<button onclick="view(2)">‹ แฟ้มลูกค้า</button><article><small>'+esc(l.name)+' · '+status+'</small><h1>'+money(total)+'</h1><small>ต้น '+money(capital)+' · ดอก '+money(fee)+'</small>'+(skip?'<small>ยังไม่ถึงนัด ไม่รวมดอกงวดถัดไป</small>':!l.rolling&&!finished?'<small>รวมดอกทุกงวดที่เหลือตามสัญญา</small>':'')+'</article>'+info(j)+(l.loss17?'<button class="full15" onclick="recover17('+j+')">คืนสถานะหนี้สูญ</button>':l.closed&&l.pay.at(-1)?.batch?'<button class="full15" onclick="reopen15('+j+')">ยกเลิกการปิดยอด</button>':'')+'<button id="history13" onclick="showAudit('+j+')">ประวัติการทำรายการ</button>'+
+ '<details><summary>ข้อมูลสัญญาและการพิมพ์</summary><p>เริ่ม '+date(l.start)+' · ต้นเดิม '+money(l.p)+'</p><p>'+esc(l.phone||'')+' '+esc(l.note||'')+'</p><div class="row">'+(finished?'':'<button onclick="edit('+j+')">แก้ไข</button>')+'<button onclick="window.print()">พิมพ์สรุป</button></div>'+(finished?'':'<button class="danger15 full15" onclick="loss17('+j+')">ตัดต้นคงเหลือเป็นหนี้สูญ</button>')+'</details><button class="danger15 full15" onclick="remove15(['+j+'])">ลบสัญญานี้</button>'+
  (finished?'':'<details><summary>ตารางงวดและข้อความแจ้งยอด</summary>'+a.map(x=>item({...x,j})+(x.left?'<button onclick="remind('+j+','+x.i+')">ข้อความแจ้งยอด · LINE</button>':'')).join('')+'</details>')+
  '<h2>ประวัติรับเงิน · ล่าสุดก่อน</h2>'+(receipts||'<small>ยังไม่มีรายการรับเงิน</small>')+
  '<details><summary>แก้ไขสัญญา '+l.history.length+' ครั้ง</summary>'+l.history.map(h=>'<p>'+esc(h.at)+' · เดิม '+esc(h.old.name)+' '+money(h.old.p)+' ถึง '+date(h.old.end)+'</p>').join('')+'</details>'
  window.scrollTo(0,0)
 }
-async function undo(j,i){if(data[j].closed||data[j].renewed)return;let d=structuredClone(data);if(confirm('ย้อนยอด '+money(d[j].pay[i].a)+' ของ '+d[j].name+' และคืนยอดเข้างวด?')&&await authorize13('ย้อนรายการ')){d[j].pay[i].void=new Date().toISOString();if(await save(d))detail(j)}}
+async function undo(j,i){
+ const l=data[j],r=l.pay[i]
+ if(l.closed||l.renewed||r.void)return
+ const batch=l.pay.filter((t,k)=>!t.void&&(r.batch?t.batch===r.batch:k===i))
+ if(!confirm('ย้อนยอดรวม '+money(sum(batch,'a'))+' ของ '+l.name+' และคืนยอดเข้างวด?')||!await authorize13('ย้อนรายการ'))return
+ let d=structuredClone(data)
+ l.pay.forEach((t,k)=>{if(batch.includes(t))d[j].pay[k].void=new Date().toISOString()})
+ if(await save(d))detail(j)
+}
 function collect(j,i){screen='collect';
- let l=data[j],x=schedule(l)[i]
+ let l=data[j];if(l.rolling)i=0;let x=schedule(l)[i]
  $('app').innerHTML='<h2>รับเงิน · '+esc(l.name)+'</h2><section><div class="moneyHead"><small>งวด '+((x.round??i)+1)+' · '+date(x.due)+'</small><h1>'+money(x.left)+'</h1></div>'+field('รับจริง (แก้ยอดเพื่อรับบางส่วน)','paid',x.left/100,'number')+field('วันที่รับ','received',today(),'date')+'<select id="method"><option>โอน</option><option>เงินสด</option></select><p id="split"></p><button class="primary" id="record">ยืนยันรับเงิน</button></section><button onclick="view(page)">ยกเลิก</button>'
  $('app').insertAdjacentHTML('beforeend',manage(j,i));delayBind(j,i);
  if(l.rolling){
- let only=false
- const next=monthAt(l.anchor||l.end,x.round+1-(l.anchorAt||0))
+ const q=quote(l),first=q.a[0],limit=q.fee||first.left
  $('record').textContent='ยืนยันรับเงิน'
- $('paid').parentElement.firstChild.nodeValue='ยอดรับรวมดอกและต้น (บาท)'
- $('paid').insertAdjacentHTML('afterend','<small>ใส่เงินทั้งหมดที่ได้รับ ระบบหักดอกก่อน ส่วนที่เกินจะลดเงินต้น</small>')
- if(x.round>0&&!x.received)$('paid').parentElement.insertAdjacentHTML('afterend','<button id="principalOnly">คืนต้นเพิ่มหลังจ่ายดอกแล้ว</button>')
- if(quote(l).skip)$('paid').parentElement.insertAdjacentHTML('beforebegin','<p class="late">รับดอกครบวันนี้แล้ว ช่องนี้เป็นของงวดถัดไป หากคืนเฉพาะต้นให้กดปุ่มคืนต้นเพิ่ม</p>')
- if($('principalOnly'))$('principalOnly').onclick=()=>{
- only=!only;$('principalOnly').textContent=only?'กลับไปรับดอกตามงวด':'คืนต้นเพิ่มหลังจ่ายดอกแล้ว'
- $('paid').parentElement.firstChild.nodeValue=only?'คืนเงินต้นเพิ่ม (บาท)':'ยอดรับรวมดอกและต้น (บาท)'
- $('paid').parentElement.querySelector('small').textContent=only?'ลดดอกงวดที่ยังไม่ได้รับ โดยคงวันนัดเดิม':'หักดอกก่อน ส่วนเกินลดต้น'
- $('paid').value=only?'':x.left/100;breakdown();$('paid').focus()
- }
+ $('paid').parentElement.firstChild.nodeValue='ยอดที่ได้รับจริง (บาท)'
+ $('paid').parentElement.insertAdjacentHTML('beforebegin','<label>รับเงินแบบไหน<select id="kind17"><option value="mix">รับดอก · ส่วนเกินลดต้น</option><option value="fee">รับเฉพาะดอก</option><option value="principal">คืนเฉพาะต้น</option></select></label><small id="hint17"></small>')
+ $('paid').value=first.left/100
  function breakdown(){
- const a=Math.round(100*$('paid').value),f=only?0:Math.min(a,x.left),p=a-f,remaining=x.capital-p
- const nextFee=monthlyFee(remaining,l.rate)
- let error=!(a>0&&Number.isSafeInteger(a)&&$('paid').validity.valid)?'กรอกยอดรับเป็นบาท ทศนิยมไม่เกิน 2 ตำแหน่ง':remaining<=0?'หากคืนต้นทั้งหมด ให้เลือกปิดสัญญาด้านล่าง':nextFee<1?'ดอกงวดถัดไปต่ำกว่า 1 สตางค์ กรุณาตรวจยอด':''
- const full=a===quote(l).total&&$('paid').validity.valid
- $('record').disabled=!!error&&!full
- $('record').textContent=full?'ตรวจยอดและปิดสัญญา':'ยืนยันรับเงิน'
- if(full){$('split').textContent='ยอดตรงกับยอดปิดวันนี้ '+money(a)+' · ตรวจสอบก่อนปิด';return {full:true}}
- $('split').innerHTML=error?'<span class="late">'+error+'</span>':'<div class="row">รับดอก<b>'+money(f)+'</b></div><div class="row">คืนต้น<b>'+money(p)+'</b></div><div class="row">ต้นคงเหลือ<b>'+money(remaining)+'</b></div><div class="item ok">'+(!only&&a<x.left?'ดอกยังขาด '+money(x.left-a)+' · นัดเดิม '+date(x.due):'ดอกงวดถัดไป '+money(nextFee)+' · '+date(only?x.due:next))+'</div>'
- return error?null:{a,f,p,remaining,nextFee}
+ const kind=$('kind17').value,a=Math.round(100*$('paid').value)
+ const f=kind==='principal'?0:Math.min(a,limit),p=a-f,remain=q.capital-p
+ const full=a===q.total&&kind!=='fee'&&(kind!=='principal'||!q.fee)
+ $('hint17').textContent=q.skip?'ยังไม่ถึงวันนัด · ดอกงวดหน้าไม่รวมในยอดปิดวันนี้':'ดอกถึงกำหนด '+money(q.fee)+' · ตัดงวดเก่าก่อน'
+ const error=!(a>0&&Number.isSafeInteger(a)&&$('paid').validity.valid)?'ระบุยอดเป็นบาท ไม่เกิน 2 ตำแหน่ง':kind==='fee'&&a>limit?'เกินดอกที่รับได้ '+money(limit):!full&&(remain<=0||a>q.total)?'ตรวจยอด หากคืนต้นครบให้เลือกปิดสัญญา':!full&&monthlyFee(remain,l.rate)<1?'ดอกรอบถัดไปต่ำกว่า 1 สตางค์':''
+ $('record').disabled=!!error
+ $('record').textContent=full&&!error?'ตรวจยอดและปิดสัญญา':'ยืนยันรับเงิน'
+ $('split').innerHTML=error?'<span class="late">'+error+'</span>':full?'ยอดตรงกับยอดปิดวันนี้ '+money(q.total):'<div class="row">รับดอก<b>'+money(f)+'</b></div><div class="row">คืนต้น<b>'+money(p)+'</b></div><div class="row">ต้นเหลือ<b>'+money(remain)+'</b></div><div class="item ok">ดอกค้างหลังรับ '+money(Math.max(0,q.fee-f))+'<br>ดอกรอบใหม่จากต้นที่เหลือ '+money(monthlyFee(remain,l.rate))+'</div>'
+ return error?null:{a,f,p,full}
  }
+ $('kind17').onchange=()=>{$('paid').value=$('kind17').value==='principal'?'':limit/100;breakdown()}
  $('paid').oninput=breakdown;breakdown();window.scrollTo(0,0)
  $('record').onclick=async()=>{
  const b=breakdown(),when=$('received').value
  if(!b)return
- if(b.full){if(when!==today())return alert('ปิดยอดได้เฉพาะวันที่รับวันนี้');return settle(j,false)}
+ if(b.full){if(when!==today())return alert('ปิดยอดใช้วันที่วันนี้');return settle(j,false)}
  if(!when||when<l.start||when>today()||l.pay.some(r=>!r.void&&r.date>when))return alert('ตรวจวันรับเงิน ต้องไม่ก่อนรายการล่าสุดหรือหลังวันนี้')
- if(!confirm('รับ '+money(b.a)+' · ดอก '+money(b.f)+' · ต้น '+money(b.p)+'\nต้นเหลือ '+money(b.remaining)+(only||b.a>=x.left?' · ดอกรอบหน้า '+money(b.nextFee)+' วันที่ '+date(only?x.due:next):' · ยังไม่เลื่อนรอบ')+'?'))return
- const d=structuredClone(data)
- d[j].pay.push({i,a:b.a,interest:b.f,round:x.round,advance:!only&&b.a>=x.left,date:when,method:$('method').value})
+ if(!duplicate17(l,b.a,when))return
+ const d=structuredClone(data),batch=crypto.randomUUID()
+ let rest=b.f
+ for(const part of q.a){
+ if(!rest)break
+ const f=Math.min(rest,part.left)
+ rest-=f
+ d[j].pay.push({batch,i:0,a:f+(rest?0:b.p),interest:f,round:part.round,advance:f===part.left,date:when,method:$('method').value})
+ }
+ if(!b.f)d[j].pay.push({batch,i:0,a:b.a,interest:0,round:first.round,principalOnly:true,date:when,method:$('method').value})
+ const next=schedule(d[j])[0]
+ if(!confirm(l.name+' · รับ '+money(b.a)+' แบ่งเป็นดอก '+money(b.f)+' และต้น '+money(b.p)+'\nนัดคงเหลือ '+date(next.due)+' · '+money(next.left)+'?'))return
  $('record').disabled=true
  if(await save(d))detail(j);else $('record').disabled=false
  }
@@ -399,7 +456,7 @@ function collect(j,i){screen='collect';
  $('paid').oninput=split;split();window.scrollTo(0,0)
  $('record').onclick=async()=>{let a=split(),date=$('received').value
  if(!a||a<0||a>x.left||!$('paid').validity.valid||!date||date<l.start||date>today())return alert('ตรวจยอดและวันที่รับเงินจริง')
- if(!confirm('ยืนยันรับ '+money(a)+' · '+l.name+' งวด '+(i+1)+'?'))return;if(a===sum(schedule(l))&&!await authorize13('ปิดสัญญา'))return;let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
+ if(!duplicate17(l,a,date))return;if(!confirm('ยืนยันรับ '+money(a)+' · '+l.name+' งวด '+(i+1)+'?'))return;if(a===sum(schedule(l))&&!await authorize13('ปิดสัญญา'))return;let d=structuredClone(data);d[j].pay.push({i,a,date,method:$('method').value});if(await save(d))detail(j)}
 }
 const pushKey='BB7n-Qqo3VwCBryQ1nWt-QRzloA6CeO-2eBSkXV2hbRiPHBHnDBctzuZmze28RbPGEqNgTrk1j2iYZViufCaC7U'
 let lastSent13=''
@@ -462,7 +519,7 @@ function settings(){
  if(confirm('แทนที่ข้อมูลทุกเครื่องด้วย '+b.data.length+' สัญญา?')&&await authorize13('นำเข้าไฟล์')&&await save(b.data,'นำเข้าไฟล์'))view(0)
  }catch{alert('อ่านไฟล์ไม่ได้หรือเป็นข้อมูลคนละรุ่น')}}
 }
-function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'Meetung-1',data:[...data,...bin15]})]));a.download='Meetung-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'Meetung-1',data:pack17([...data,...bin15])})]));a.download='Meetung-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const sum=(a,k='left')=>a.reduce((s,x)=>s+x[k],0),events=()=>data.flatMap((l,j)=>schedule(l).map(x=>({...x,j}))).sort((a,b)=>a.due.localeCompare(b.due))
 let revision=0,screen='view',db
 function readVersions(){
@@ -533,20 +590,21 @@ function receiveNow(){
  if(a.length===1)collect(a[0].j,a[0].i)
  else view(5)
 }
+function filter17(i){$('dueFilter').selectedIndex=i;$('dueFilter').onchange()}
 function home(){
  const all=events(),open=all.filter(x=>x.left),month=today().slice(0,7),cash=data.flatMap(l=>l.pay).filter(r=>!r.void&&r.date.startsWith(month))
  const now=open.filter(x=>!x.late),late=open.filter(x=>x.late>0)
  const pending=open.filter(x=>x.due.startsWith(month)).reduce((s,x)=>s+Math.max(0,x.f-x.received),0)
  const points=Array.from({length:14},(_,i)=>sum(open.filter(x=>x.due===inDays(i))))
- const earned=data.reduce((s,l)=>s+interest(l),0)
- $('app').innerHTML='<div class="row dashTitle"><h2>ภาพรวมการเงิน</h2><small>'+date(today())+'</small></div><article class="emerald"><div class="row"><small>เงินต้นคงเหลือ · '+new Set(open.map(x=>x.j)).size+' สัญญา</small><button class="eye" onclick="privateMode=!privateMode;home()">'+(privateMode?'แสดงยอด':'ซ่อนยอด')+'</button></div><h1>'+money(sum(all,'capital'))+'</h1><hr><div class="grid"><div><small>ดอกที่รอรับเดือนนี้</small><b>'+money(pending)+'</b></div><div><small>ดอกสะสมทั้งหมด</small><b>'+money(earned)+'</b></div></div></article>'+
+ const bal=balance17(today().slice(0,7));const earned=data.reduce((s,l)=>s+interest(l),0)
+ $('app').innerHTML='<div class="row dashTitle"><h2>ภาพรวมการเงิน</h2><small>'+date(today())+'</small></div><article class="emerald"><div class="row"><small>เงินต้นคงเหลือ · '+new Set(open.map(x=>x.j)).size+' สัญญา</small><button class="eye" onclick="privateMode=!privateMode;home()">'+(privateMode?'แสดงยอด':'ซ่อนยอด')+'</button></div><h1>'+money(sum(all,'capital'))+'</h1><hr><div class="grid"><div><small>เงินสดคงเหลือ</small><b>'+money(bal.cash)+'</b></div><div><small>กำไรเดือนนี้</small><b>'+money(bal.profit)+'</b></div></div></article>'+
  '<div class="grid dashActions"><button class="primary" onclick="receiveNow()">'+(now.length?'รับเงินวันนี้':'รับชำระ')+'</button><button onclick="edit()">＋ สร้างสัญญา</button></div>'+
- '<section id="month15"></section><div class="row dashTitle"><h2>ใครคืนวันไหน</h2><select aria-label="กรองวันรับเงิน" id="dueFilter" style="width:auto;font-size:14px;margin:0 0 5px"><option>ทั้งหมด · '+open.length+' งวด</option><option>ค้าง</option><option>วันนี้</option><option>7 วันถัดไป</option></select></div><section id="queue" class="ledger"></section>'+
- '<section class="summary10"><div class="row"><span>ยอดค้างจากวันก่อน</span><b class="late">'+money(sum(late))+'</b></div><div class="row"><span>ครบกำหนดวันนี้</span><b>'+money(sum(now))+'</b></div><div class="row"><span>รับจริงเดือนนี้</span><b>'+money(sum(cash,'a'))+'</b></div></section>'+ 
+ '<div class="grid brief17"><button onclick="filter17(1)">ค้าง '+money(sum(late))+'</button><button onclick="filter17(2)">วันนี้ '+money(sum(now))+'</button></div><div class="row dashTitle"><h2>ใครคืนวันไหน</h2><select aria-label="กรองวันรับเงิน" id="dueFilter" style="width:auto;font-size:14px;margin:0 0 5px"><option>ทั้งหมด · '+open.length+' งวด</option><option>ค้าง</option><option>วันนี้</option><option>7 วันถัดไป</option></select></div><section id="queue" class="ledger"></section>'+
+ '<section id="month15"></section><section class="summary10"><div class="row"><span>ยอดค้างจากวันก่อน</span><b class="late">'+money(sum(late))+'</b></div><div class="row"><span>ครบกำหนดวันนี้</span><b>'+money(sum(now))+'</b></div><div class="row"><span>รับจริงเดือนนี้</span><b>'+money(sum(cash,'a'))+'</b></div></section>'+ 
  '<section><div class="row"><b>แผนรับ 14 วันรวมวันนี้</b><b>'+money(points.reduce((a,b)=>a+b,0))+'</b></div><div class="spark">'+points.map((v,i)=>'<button aria-label="'+date(inDays(i))+'" onclick="selected=inDays('+i+');view(1)"><i style="height:'+Math.max(3,48*v/Math.max(1,...points))+'px"></i>'+Number(inDays(i).slice(-2))+'</button>').join('')+'</div></section>'
  summary15()
  $('dueFilter').onchange=function(){const i=this.selectedIndex;$('queue').innerHTML=open.filter(x=>[true,x.late>0,x.late===0,x.late<0&&x.late>=-7][i]).map(dashItem).join('')||'<p>ไม่มีงวดในช่วงนี้</p>'}
- $('queue').innerHTML=open.map(dashItem).join('')||'<p>'+(data.length?'รับครบทุกงวดแล้ว':'เริ่มต้นด้วยปุ่ม ＋ สร้างสัญญา')+'</p>'
+ $('queue').innerHTML=open.slice(0,3).map(dashItem).join('')+(open.length>3?'<button class="full15" onclick="view(5)">ดูครบ '+open.length+' งวด</button>':'')||'<p>'+(data.length?'รับครบทุกงวดแล้ว':'เริ่มต้นด้วยปุ่ม ＋ สร้างสัญญา')+'</p>'
  if(!data.length&&typeof importOld==='function')$('queue').insertAdjacentHTML('beforeend','<p><button onclick="importOld()">นำเข้าข้อมูลเดิมจากเครื่องนี้</button></p>')
 }
 function queue(q){
@@ -554,7 +612,7 @@ function queue(q){
  $('queue').innerHTML=rows.map((x,i)=>(rows[i-1]?.due===x.due?'':'<div class="stamp '+(x.late>0?'late':'ok')+'">'+(x.late===0?'วันนี้ · ':x.late===-1?'พรุ่งนี้ · ':'')+date(x.due)+'</div>')+item(x)).join('')||(data.length?'ไม่มีรายการที่ตรงกัน':'<button class="primary" onclick="edit()">สร้างสัญญาแรก</button>')
 }
 let bin15=[]
-function loadBook15(rows){
+function loadBook15(rows){fund17=rows.find(l=>l.fund17)?.fund17||[];rows=rows.filter(l=>!l.fund17)
  data=rows.filter(l=>!l.deleted15)
  bin15=rows.filter(l=>l.deleted15)
 }
@@ -683,7 +741,7 @@ function conflict(){
  statusCloud('⚠ ข้อมูลชนกัน · แตะเพื่อตรวจสอบ')
  if(page===3&&screen==='view')cloudPanel()
 }
-async function save(rows,action,bin=bin15,restoring){
+async function save(rows,action,bin=bin15,restoring,book=fund17){
  if(!db||recovering||uploading||conflicted||stale){
  alert(conflicted||stale?'มีข้อมูลใหม่ กรุณาเปิดเมนูข้อมูลก่อนทำรายการ':'กำลังซิงก์ กรุณาลองอีกครั้ง');return false
  }
@@ -694,7 +752,7 @@ async function save(rows,action,bin=bin15,restoring){
  let v=vault()
  if(!v)return false
  auditRows(rows,action,restoring)
- if(!action)rows=[...rows,...bin]
+ if(!action)rows=pack17([...rows,...bin],book)
  const uid=crypto.randomUUID()
  statusCloud('กำลังบันทึกใน Supabase…')
  let result
